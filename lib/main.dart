@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'View/home.dart';
 import 'View/following.dart';
+import 'app_config.dart';
 
 void main() {
   runApp(const MainApp());
@@ -42,7 +43,7 @@ class _HomePage extends State<HomePage>{
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Y'),
+        title: Text(AppConfig.appName),
         backgroundColor: Colors.blue,
       ),
       body: IndexedStack(
