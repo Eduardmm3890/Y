@@ -1,0 +1,20 @@
+import 'package:material_ui/material_ui.dart';
+
+class Home extends StatefulWidget{
+  const Home({super.key});
+  
+  @override
+  State<Home> createState() => _Home();
+}
+
+class _Home extends State<Home>{
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text("Texto de Inicio"),
+      ],
+    );
+  }
+}

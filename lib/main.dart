@@ -1,0 +1,77 @@
+import 'package:material_ui/material_ui.dart';
+import 'View/home.dart';
+import 'View/following.dart';
+
+void main() {
+  runApp(const MainApp());
+}
+
+class MainApp extends StatefulWidget {
+  const MainApp({super.key});
+
+  @override
+  State<MainApp> createState() => _MainApp();
+}
+
+class _MainApp extends State<MainApp>{
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: HomePage()
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePage();
+}
+
+class _HomePage extends State<HomePage>{
+
+  int _select = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final  List<String> titles = [
+      'Inicio',
+      'Siguiendo'
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Y'),
+        backgroundColor: Colors.blue,
+      ),
+      body: IndexedStack(
+        index: _select,
+        children: [
+          Home(),
+          Following()
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _select,
+        onDestinationSelected: (int index){
+          setState(() {
+            _select = index;
+          });
+        },
+        destinations: [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: titles[_select],
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: titles[_select],
+          )
+        ],
+      ),
+    );
+  }
+}
