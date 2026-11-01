@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'View/home_view.dart';
-import 'View/following_view.dart';
+import 'View/home.dart';
+import 'View/following.dart';
 import 'app_config.dart';
 
 void main() {
