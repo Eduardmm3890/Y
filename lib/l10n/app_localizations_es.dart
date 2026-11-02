@@ -14,4 +14,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get siguiendo => 'Siguiendo';
+
+  @override
+  String get crearPost => 'Crear post';
+
+  @override
+  String get enRespuestaA => 'En respuesta a';
 }
