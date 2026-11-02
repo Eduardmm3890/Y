@@ -109,6 +109,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Siguiendo'**
   String get siguiendo;
+
+  /// No description provided for @crearPost.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear post'**
+  String get crearPost;
+
+  /// No description provided for @enRespuestaA.
+  ///
+  /// In es, this message translates to:
+  /// **'En respuesta a'**
+  String get enRespuestaA;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,6 @@
 {
     "inicio": "Home",
-    "siguiendo": "Following"
+    "siguiendo": "Following",
+    "crearPost": "Create post",
+    "enRespuestaA": "Replying to"
 }
