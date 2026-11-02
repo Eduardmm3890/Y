@@ -11,4 +11,7 @@ class FeedController {
 
   List<Map<String, dynamic>> postsInicio() =>
       SampleData.inicio.map(_conAutor).toList();
+
+  List<Map<String, dynamic>> postsSiguiendo() =>
+      SampleData.siguiendo.map(_conAutor).toList();
 }

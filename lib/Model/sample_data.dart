@@ -83,4 +83,41 @@ class SampleData {
       'like': false,
     },
   ];
+
+  /// Posts de la pestaña Siguiendo (del más reciente al más antiguo).
+  static const List<Map<String, dynamic>> siguiendo = [
+    {
+      'usuario': 'mariapena',
+      'tiempo': '12 min',
+      'texto': 'Primer día usando Y. Me gusta que sea simple: publicar, comentar y seguir a quien me interesa.',
+      'comentarios': 3,
+      'likes': 12,
+      'like': false,
+    },
+    {
+      'usuario': 'luisortiz',
+      'tiempo': '40 min',
+      'texto': 'Café, apuntes y tres horas de estudio. Así se ve un domingo de parciales.',
+      'comentarios': 7,
+      'likes': 41,
+      'like': true,
+    },
+    {
+      'usuario': 'paolanunez',
+      'tiempo': '1 h',
+      'texto': 'Caminata por el Jardín Botánico esta mañana.',
+      'imagen': 'jardin',
+      'comentarios': 9,
+      'likes': 88,
+      'like': false,
+    },
+    {
+      'usuario': 'andresr',
+      'tiempo': '2 h',
+      'texto': 'Mañana hay charla sobre desarrollo móvil en el auditorio a las 10:00 a. m. ¿Quién va?',
+      'comentarios': 11,
+      'likes': 53,
+      'like': false,
+    },
+  ];
 }
