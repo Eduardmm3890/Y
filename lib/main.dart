@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'View/home.dart';
 import 'View/following.dart';
+import 'package:y/l10n/app_localizations.dart';
 import 'app_config.dart';
 
 void main() {
@@ -36,9 +37,10 @@ class _HomePage extends State<HomePage>{
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final  List<String> titles = [
-      'Inicio',
-      'Siguiendo'
+      l10n.inicio,
+      l10n.siguiendo
     ];
 
     return Scaffold(
