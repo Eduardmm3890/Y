@@ -20,4 +20,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enRespuestaA => 'En respuesta a';
+
+  @override
+  String get posts => 'Posts';
+
+  @override
+  String get likes => 'Likes';
+
+  @override
+  String get seguir => 'Seguir';
+
+  @override
+  String get seguidores => 'Seguidores';
+
+  @override
+  String seUnio(DateTime fecha) {
+    final intl.DateFormat fechaDateFormat = intl.DateFormat.yMMMM(localeName);
+    final String fechaString = fechaDateFormat.format(fecha);
+
+    return 'Se unió en $fechaString';
+  }
+
+  @override
+  String cantidadPosts(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad posts',
+      one: '1 post',
+    );
+    return '$_temp0';
+  }
 }

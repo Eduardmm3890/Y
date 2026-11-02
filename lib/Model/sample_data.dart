@@ -120,4 +120,33 @@ class SampleData {
       'like': false,
     },
   ];
+
+  /// Comentarios de ejemplo (un comentario también es un post).
+  static const List<Map<String, dynamic>> comentarios = [
+    {
+      'usuario': 'luisortiz',
+      'tiempo': '1 d',
+      'respuestaA': 'carlamedina',
+      'texto': 'Esa foto quedó increíble. ¿Desde qué parte del Malecón la tomaste?',
+      'comentarios': 2,
+      'likes': 15,
+      'like': false,
+    },
+  ];
+
+  /// Todos los posts y comentarios de un usuario, para la pestaña Posts del perfil.
+  static List<Map<String, dynamic>> postsDe(String usuario) {
+    final todos = [...siguiendo, ...inicio, ...comentarios];
+    final vistos = <String>{};
+    return todos
+        .where((p) => p['usuario'] == usuario && vistos.add(p['texto'] as String))
+        .toList();
+  }
+
+  /// Posts a los que el usuario le dio like (ejemplo fijo para la pestaña Likes).
+  static List<Map<String, dynamic>> likesDe(String usuario) {
+    return [...inicio, ...siguiendo]
+        .where((p) => p['usuario'] != usuario && p['like'] == true)
+        .toList();
+  }
 }

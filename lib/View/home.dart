@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:y/Controller/feed_controller.dart';
 import 'package:y/l10n/app_localizations.dart';
 import 'package:y/View/post_card.dart';
+import 'package:y/View/profile.dart';
 import 'package:y/View/y_colors.dart';
 
 /// Feed Inicio (issue #21): posts recomendados.
@@ -23,7 +24,10 @@ class _Home extends State<Home> {
       backgroundColor: YColors.fondo(context),
       body: ListView.builder(
         itemCount: posts.length,
-        itemBuilder: (context, i) => PostCard.desdeMapa(posts[i]),
+        itemBuilder: (context, i) => PostCard.desdeMapa(
+          posts[i],
+          onAutorTap: () => abrirPerfil(context, posts[i]['usuario']),
+        ),
       ),
       floatingActionButton: const BotonCrearPost(),
     );
@@ -44,4 +48,12 @@ class BotonCrearPost extends StatelessWidget {
       child: const Icon(Icons.add),
     );
   }
+}
+
+/// Abre el perfil del autor de un post.
+void abrirPerfil(BuildContext context, String usuario) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (context) => Profile(usuario: usuario)),
+  );
 }

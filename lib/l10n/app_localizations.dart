@@ -121,6 +121,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'En respuesta a'**
   String get enRespuestaA;
+
+  /// No description provided for @posts.
+  ///
+  /// In es, this message translates to:
+  /// **'Posts'**
+  String get posts;
+
+  /// No description provided for @likes.
+  ///
+  /// In es, this message translates to:
+  /// **'Likes'**
+  String get likes;
+
+  /// No description provided for @seguir.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir'**
+  String get seguir;
+
+  /// No description provided for @seguidores.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguidores'**
+  String get seguidores;
+
+  /// No description provided for @seUnio.
+  ///
+  /// In es, this message translates to:
+  /// **'Se unió en {fecha}'**
+  String seUnio(DateTime fecha);
+
+  /// No description provided for @cantidadPosts.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 post} other{{cantidad} posts}}'**
+  String cantidadPosts(int cantidad);
 }
 
 class _AppLocalizationsDelegate
