@@ -1,0 +1,213 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:y/Controller/feed_controller.dart';
+import 'package:y/l10n/app_localizations.dart';
+import 'package:y/View/post_card.dart';
+import 'package:y/View/y_colors.dart';
+
+/// Vista Perfil (issue #23) con las pestañas Posts (#24) y Likes (#25).
+/// Se abre al tocar el nombre o la foto del autor de un post.
+class Profile extends StatefulWidget {
+  final String usuario;
+
+  const Profile({super.key, required this.usuario});
+
+  @override
+  State<Profile> createState() => _Profile();
+}
+
+class _Profile extends State<Profile> {
+  final FeedController _controller = FeedController();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final perfil = _controller.perfil(widget.usuario);
+    final posts = _controller.postsDe(widget.usuario);
+    final likes = _controller.likesDe(widget.usuario);
+
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: YColors.fondo(context),
+        appBar: AppBar(
+          backgroundColor: YColors.fondo(context),
+          foregroundColor: YColors.texto(context),
+          surfaceTintColor: Colors.transparent,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(perfil['nombre'], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              Text(
+                l10n.cantidadPosts(perfil['posts']),
+                style: TextStyle(fontSize: 13, color: YColors.secundario(context)),
+              ),
+            ],
+          ),
+        ),
+        body: NestedScrollView(
+          headerSliverBuilder: (context, _) => [
+            SliverToBoxAdapter(child: _Cabecera(perfil: perfil)),
+            SliverToBoxAdapter(
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: YColors.divisor(context))),
+                ),
+                child: TabBar(
+                  labelColor: YColors.azul,
+                  unselectedLabelColor: YColors.secundario(context),
+                  indicatorColor: YColors.azul,
+                  indicatorSize: TabBarIndicatorSize.label,
+                  dividerColor: Colors.transparent,
+                  labelStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                  tabs: [Tab(text: l10n.posts), Tab(text: l10n.likes)],
+                ),
+              ),
+            ),
+          ],
+          body: TabBarView(
+            children: [
+              _ListaPosts(posts: posts),
+              _ListaPosts(posts: likes),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Banner, foto, botón Seguir y datos del usuario.
+class _Cabecera extends StatelessWidget {
+  final Map<String, dynamic> perfil;
+
+  const _Cabecera({required this.perfil});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final secundario = YColors.secundario(context);
+    final color = perfil['color'] as Color;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Column(
+              children: [
+                // Banner del perfil (por ahora un degradado del color del usuario)
+                Container(
+                  height: 140,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [color.withValues(alpha: 0.45), color, Color.lerp(color, Colors.black, 0.25)!],
+                    ),
+                  ),
+                ),
+                // Fila del botón Seguir
+                SizedBox(
+                  height: 56,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 16),
+                      child: ElevatedButton(
+                        onPressed: () {},
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: YColors.azul,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        ),
+                        child: Text(l10n.seguir),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            // Foto de perfil encima del banner
+            Positioned(
+              left: 16,
+              top: 96,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(color: YColors.fondo(context), shape: BoxShape.circle),
+                child: Avatar(nombre: perfil['nombre'], color: color, radio: 40),
+              ),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                perfil['nombre'],
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: YColors.texto(context)),
+              ),
+              Text('@${perfil['usuario']}', style: TextStyle(fontSize: 15, color: secundario)),
+              const SizedBox(height: 12),
+              Text(perfil['bio'], style: TextStyle(fontSize: 15, color: YColors.texto(context))),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(Icons.calendar_month_outlined, size: 16, color: secundario),
+                  const SizedBox(width: 6),
+                  Text(l10n.seUnio(perfil['registro']), style: TextStyle(fontSize: 15, color: secundario)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _Contador(numero: perfil['siguiendo'], etiqueta: l10n.siguiendo),
+                  const SizedBox(width: 20),
+                  _Contador(numero: perfil['seguidores'], etiqueta: l10n.seguidores),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Contador extends StatelessWidget {
+  final int numero;
+  final String etiqueta;
+
+  const _Contador({required this.numero, required this.etiqueta});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(
+          text: '$numero ',
+          style: TextStyle(fontWeight: FontWeight.bold, color: YColors.texto(context)),
+        ),
+        TextSpan(text: etiqueta, style: TextStyle(color: YColors.secundario(context))),
+      ]),
+      style: const TextStyle(fontSize: 15),
+    );
+  }
+}
+
+class _ListaPosts extends StatelessWidget {
+  final List<Map<String, dynamic>> posts;
+
+  const _ListaPosts({required this.posts});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: EdgeInsets.zero,
+      itemCount: posts.length,
+      itemBuilder: (context, i) => PostCard.desdeMapa(posts[i]),
+    );
+  }
+}

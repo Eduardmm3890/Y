@@ -24,7 +24,10 @@ class _Following extends State<Following> {
       backgroundColor: YColors.fondo(context),
       body: ListView.builder(
         itemCount: posts.length,
-        itemBuilder: (context, i) => PostCard.desdeMapa(posts[i]),
+        itemBuilder: (context, i) => PostCard.desdeMapa(
+          posts[i],
+          onAutorTap: () => abrirPerfil(context, posts[i]['usuario']),
+        ),
       ),
       floatingActionButton: const BotonCrearPost(),
     );

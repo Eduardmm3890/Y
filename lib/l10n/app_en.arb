@@ -2,5 +2,11 @@
     "inicio": "Home",
     "siguiendo": "Following",
     "crearPost": "Create post",
-    "enRespuestaA": "Replying to"
+    "enRespuestaA": "Replying to",
+    "posts": "Posts",
+    "likes": "Likes",
+    "seguir": "Follow",
+    "seguidores": "Followers",
+    "seUnio": "Joined {fecha}",
+    "cantidadPosts": "{cantidad, plural, =1{1 post} other{{cantidad} posts}}"
 }
