@@ -19,6 +19,8 @@ class _MainApp extends State<MainApp>{
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: HomePage()
     );
   }
@@ -66,12 +68,12 @@ class _HomePage extends State<HomePage>{
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
-            label: titles[_select],
+            label: titles[0],
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
-            label: titles[_select],
+            label: titles[1],
           )
         ],
       ),
