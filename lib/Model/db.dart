@@ -68,7 +68,22 @@ class DB{
 
   Future<int> updateUser(User user) async{
     Database db = await instance.db;
-    return await db.update('users', user.toMap(), where: 'id = ?', whereArgs: [user.id]);
+    return await db.update('users', user.toMap(), where: 'user_id = ?', whereArgs: [user.id]);
+  }
+
+  Future<int> eraseUser(User user) async{
+    Database db = await instance.db;
+    return await db.delete('users', where: 'user_id = ?', whereArgs: [user.id]);
+  }
+
+  Future<List<Map<String, dynamic>>> existUser(String username, String email) async{
+    Database db = await instance.db;
+    return await db.query('users', where: 'username = ? OR email = ?', whereArgs: [username, email]);
+  }
+
+  Future<List<Map<String, dynamic>>> findUser(User user) async{
+    Database db = await instance.db;
+    return await db.query('users', where: 'user_id = ?', whereArgs: [user.id]);
   }
 
   Future<int> insertProfile(Profile profile) async{

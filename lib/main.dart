@@ -47,7 +47,13 @@ class _HomePage extends State<HomePage>{
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppConfig.appName),
+        title: Text(
+          AppConfig.appName,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20.0,
+          ),
+        ),
         backgroundColor: Colors.blue,
       ),
       body: IndexedStack(

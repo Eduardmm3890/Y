@@ -16,7 +16,9 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  cryptography: ^2.9.0
 
+  cupertino_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -25,3 +27,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/images/
