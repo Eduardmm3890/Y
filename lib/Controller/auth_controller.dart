@@ -20,8 +20,8 @@ class AuthController {
 
     User user = User(username: username, email: email, password: hashedPassword);
 
-    int user_id = await DB.instance.insertUser(user);
-    Profile profile = Profile(id: user_id, username: username, profilePicture: '/assets/images/photo_profile.png', bannerPicture: '/assets/images/background_default_images.png');
+    int userId = await DB.instance.insertUser(user);
+    Profile profile = Profile(id: userId, username: username, profilePicture: '/assets/images/photo_profile.png', bannerPicture: '/assets/images/background_default_images.png');
 
     return await DB.instance.insertProfile(profile);
   }
