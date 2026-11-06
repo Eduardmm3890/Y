@@ -1,26 +1,31 @@
-class Profile{
-  final int? id;
+class Profile {
+  final int userId;
   final String username;
   final String profilePicture;
   final String bannerPicture;
 
-  Profile({this.id, required this.username, required this.profilePicture, required this.bannerPicture});
+  Profile({
+    required this.userId,
+    required this.username,
+    required this.profilePicture,
+    required this.bannerPicture,
+  });
 
-  Map<String, dynamic> toMap(){
+  Map<String, dynamic> toMap() {
     return {
-      'id': id,
+      'user_id': userId,
       'username': username,
       'profilePicture': profilePicture,
-      'bannerPicture': bannerPicture
+      'bannerPicture': bannerPicture,
     };
   }
 
-  factory Profile.fromMap(Map<String, dynamic> map){
+  factory Profile.fromMap(Map<String, dynamic> map) {
     return Profile(
-      id: map['id'],
+      userId: map['user_id'],
       username: map['username'],
       profilePicture: map['profilePicture'],
-      bannerPicture: map['bannerPicture']
+      bannerPicture: map['bannerPicture'],
     );
   }
 }

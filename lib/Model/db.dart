@@ -1,98 +1,68 @@
 import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:y/app_config.dart';
 import 'package:y/Model/user.dart';
 import 'package:y/Model/profile.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 
-class DB{
-  static final DB instance = DB._instance();
-  static Database? _database;
+class DB {
+  final supabase = Supabase.instance.client;
 
-  DB._instance();
+  Future<Map<String, dynamic>> insertUser(User user) async {
+    try {
+      await supabase.from('users').insert({
+        'username': user.username,
+        'email': user.email,
+        'password': user.password,
+      });
 
-  Future<Database> get db async{
-    _database ??= await initDB();
-    return _database!;
+      return {'message': '', 'code': 1};
+    } on PostgrestException catch (error) {
+      return {'message': error.message, 'code': error.code};
+    } catch (error) {
+      return {'message': error, 'code': -1};
+    }
   }
 
-  Future<Database> initDB() async {
-    String databasePath = await getDatabasesPath();
-    String path = join(databasePath, AppConfig.dbName);
+  Future<List<Map<String, dynamic>>> getUser(
+    int id,
+    String username,
+    String email,
+  ) async {
+    final querry = await supabase
+        .from('users')
+        .select()
+        .or('id.eq.$id,username.eq.$username,email.eq.$email');
 
-    return await openDatabase(path, version: AppConfig.dbVersion, onCreate: _onCreate);
+    return querry;
   }
 
-  Future _onCreate(Database db, int version) async{
-    await db.execute('''
-      CREATE TABLE users (
-        user_id INTEGER PRIMARY KEY,
-        username TEXT,
-        email TEXT,
-        password TEXT,
-      )
-    ''');
-
-    await db.execute('''
-      CREATE TABLE profiles (
-        user_id INTEGER PRIMARY KEY,
-        profile_image TEXT,
-        profile_banner TEXT,
-        FOREIGN KEY (user_id) REFERENCES users(user_id)
-      )
-    ''');
-
-    await db.execute('''
-      CREATE TABLE posts (
-        user_id INTEGER NOT NULL,
-        post_id INTEGER PRIMARY KEY,
-        asoc_post_id INTEGER,
-        tittle TEXT NOT NULL,
-        content TEXT NOT NULL,
-        FOREIGN KEY (user_id) REFERENCES users(user_id)
-      )
-    ''');
-
-    await db.execute('''
-      CREATE TABLE content (
-        post_id INTEGER PRIMARY KEY,
-        url TEXT,
-        FOREIGN KEY (post_id) REFERENCES posts(post_id)
-      )
-    ''');
+  Future<Map<String, dynamic>> updateUser(User user) async {
+    try {
+      await supabase.from('users').update({
+        'id': user.id,
+        'username': user.username,
+        'email': user.email,
+        'password': user.password,
+      });
+      return {'message': '', 'code': 1};
+    } catch (error) {
+      return {'message': error.toString(), 'code': -1};
+    }
   }
 
-  Future<int> insertUser(User user) async{
-    Database db = await instance.db;
-    return await db.insert('users', user.toMap());
-  }
-
-  Future<int> updateUser(User user) async{
-    Database db = await instance.db;
-    return await db.update('users', user.toMap(), where: 'user_id = ?', whereArgs: [user.id]);
-  }
-
-  Future<int> eraseUser(User user) async{
-    Database db = await instance.db;
-    return await db.delete('users', where: 'user_id = ?', whereArgs: [user.id]);
-  }
-
-  Future<List<Map<String, dynamic>>> existUser(String username, String email) async{
-    Database db = await instance.db;
-    return await db.query('users', where: 'username = ? OR email = ?', whereArgs: [username, email]);
-  }
-
-  Future<List<Map<String, dynamic>>> findUser(User user) async{
-    Database db = await instance.db;
-    return await db.query('users', where: 'user_id = ?', whereArgs: [user.id]);
-  }
-
-  Future<int> insertProfile(Profile profile) async{
-    Database db = await instance.db;
-    return await db.insert('profile', profile.toMap());
-  }
-
-  Future<int> updateProfile(Profile profile) async{
-    Database db = await instance.db;
-    return await db.update('profile', profile.toMap(), where: 'id = ?', whereArgs: [profile.id]);
+  Future<Map<String, dynamic>> insertProfile(Profile profile) async {
+    try {
+      await supabase.from('profiles').insert({
+        'user_id': profile.userId,
+        'username': profile.username,
+        'profilePicture': profile.profilePicture,
+        'bannerPicture': profile.bannerPicture,
+      });
+      return {'message': '', 'code': 1};
+    } on PostgrestException catch (error) {
+      return {'message': error.message, 'code': error.code};
+    } catch (error) {
+      return {'message': error, 'code': -1};
+    }
   }
 }

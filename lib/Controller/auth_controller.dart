@@ -1,40 +1,59 @@
 import 'dart:convert';
+
 import 'package:y/Model/db.dart';
 import 'package:y/Model/user.dart';
 import 'package:y/Model/profile.dart';
 import 'package:y/Controller/password_hashes.dart';
 
 class AuthController {
-
   // Función para registrar usuarios
-  Future<int> registerUser(String username, String email, String password) async{
+  Future<String> registerUser(
+    String username,
+    String email,
+    String password,
+  ) async {
     String hashedPassword = await PasswordHashes.hashPassword(password);
 
-    if (username.isEmpty) return -1;
-    if (email.isEmpty) return -2;
+    if (username.isEmpty) return 'Falta el nombre de usuario';
+    if (email.isEmpty) return 'Falta el email';
 
-    final existeCurUser = await DB.instance.existUser(username, email);
-    if (existeCurUser.isNotEmpty){
-      return -3;
+    final existeCurUser = await DB().getUser(-1, username, email);
+    if (existeCurUser.isNotEmpty) {
+      return 'Nombre de usuario o email registrado';
     }
 
-    User user = User(username: username, email: email, password: hashedPassword);
+    User user = User(
+      username: username,
+      email: email,
+      password: hashedPassword,
+    );
 
-    int userId = await DB.instance.insertUser(user);
-    Profile profile = Profile(id: userId, username: username, profilePicture: '/assets/images/photo_profile.png', bannerPicture: '/assets/images/background_default_images.png');
+    final res = await DB().insertUser(user);
+    if (res['code'] != 1) return res['message'];
 
-    return await DB.instance.insertProfile(profile);
+    var querry = await DB().getUser(-1, username, email);
+
+    int userId = querry[0]['id'];
+    Profile profile = Profile(
+      userId: userId,
+      username: username,
+      profilePicture: '/assets/images/photo_profile.png',
+      bannerPicture: '/assets/images/background_default_images.png',
+    );
+
+    final profileRes = await DB().insertProfile(profile);
+    return profileRes['message'];
   }
 
-  Future<int> loginUser(String email, String password) async{
-    final existUser = await DB.instance.existUser("", email);
+  Future<bool> loginUser(String email, String password) async {
+    final existUser = await DB().getUser(-1, '', email);
 
-    if (existUser.isEmpty) return -1;
-    
+    if (existUser.isEmpty) return false;
+
     String storeHash = existUser[0]['passowrd'];
     bool res = await PasswordHashes.verifyPassword(password, storeHash);
 
-    if (res) return 1;
-    return 0;
+    if (res) return true;
+    return false;
   }
 }
