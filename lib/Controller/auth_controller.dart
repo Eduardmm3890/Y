@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:y/Model/db.dart';
 import 'package:y/Model/user.dart';
 import 'package:y/Model/profile.dart';
@@ -50,7 +48,8 @@ class AuthController {
 
     if (existUser.isEmpty) return false;
 
-    String storeHash = existUser[0]['passowrd'];
+    final storeHash = existUser[0]['password'] as String?;
+    if (storeHash == null) return false;
     bool res = await PasswordHashes.verifyPassword(password, storeHash);
 
     if (res) return true;

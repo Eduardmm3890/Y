@@ -1,5 +1,3 @@
-import 'package:path/path.dart';
-import 'package:y/app_config.dart';
 import 'package:y/Model/user.dart';
 import 'package:y/Model/profile.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide User;
@@ -38,12 +36,15 @@ class DB {
 
   Future<Map<String, dynamic>> updateUser(User user) async {
     try {
+      if (user.id == null) {
+        return {'message': 'No se puede actualizar un usuario sin id', 'code': -1};
+      }
+
       await supabase.from('users').update({
-        'id': user.id,
         'username': user.username,
         'email': user.email,
         'password': user.password,
-      });
+      }).eq('id', user.id!);
       return {'message': '', 'code': 1};
     } catch (error) {
       return {'message': error.toString(), 'code': -1};
