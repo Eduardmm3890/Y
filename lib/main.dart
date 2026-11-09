@@ -19,7 +19,13 @@ class _MainApp extends State<MainApp>{
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Los delegados de Material/Cupertino/Widgets deben ser los de material_ui
+      // (la app usa package:material_ui); los que genera gen-l10n son los de
+      // flutter_localizations y no sirven para los widgets de material_ui.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: HomePage()
     );
