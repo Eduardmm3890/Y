@@ -69,4 +69,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registrarse => 'Registrarse';
+
+  @override
+  String get iniciaSesion => 'Inicia sesión';
+
+  @override
+  String get iniciarSesion => 'Iniciar sesión';
+
+  @override
+  String get registrate => 'Regístrate';
 }

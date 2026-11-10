@@ -14,5 +14,8 @@
     "correoElectronico": "Email",
     "ayudaContrasena": "Make sure it has 8 characters or more.",
     "contrasena": "Password",
-    "registrarse": "Sign up"
+    "registrarse": "Sign up",
+    "iniciaSesion": "Sign in",
+    "iniciarSesion": "Sign in",
+    "registrate": "Sign up"
 }

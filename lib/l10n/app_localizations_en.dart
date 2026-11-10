@@ -69,4 +69,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrarse => 'Sign up';
+
+  @override
+  String get iniciaSesion => 'Sign in';
+
+  @override
+  String get iniciarSesion => 'Sign in';
+
+  @override
+  String get registrate => 'Sign up';
 }

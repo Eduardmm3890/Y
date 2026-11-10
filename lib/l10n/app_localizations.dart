@@ -193,6 +193,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Registrarse'**
   String get registrarse;
+
+  /// No description provided for @iniciaSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión'**
+  String get iniciaSesion;
+
+  /// No description provided for @iniciarSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get iniciarSesion;
+
+  /// No description provided for @registrate.
+  ///
+  /// In es, this message translates to:
+  /// **'Regístrate'**
+  String get registrate;
 }
 
 class _AppLocalizationsDelegate
