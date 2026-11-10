@@ -23,5 +23,11 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "crearCuenta": "Crear una cuenta",
+    "nombreUsuario": "Nombre de usuario",
+    "correoElectronico": "Correo electrónico",
+    "ayudaContrasena": "Asegúrate de que tenga 8 caracteres o más.",
+    "contrasena": "Contraseña",
+    "registrarse": "Registrarse",
 }

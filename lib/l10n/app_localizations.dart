@@ -157,6 +157,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{cantidad, plural, =1{1 post} other{{cantidad} posts}}'**
   String cantidadPosts(int cantidad);
+
+  /// No description provided for @crearCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear una cuenta'**
+  String get crearCuenta;
+
+  /// No description provided for @nombreUsuario.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de usuario'**
+  String get nombreUsuario;
+
+  /// No description provided for @correoElectronico.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get correoElectronico;
+
+  /// No description provided for @ayudaContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Asegúrate de que tenga 8 caracteres o más.'**
+  String get ayudaContrasena;
+
+  /// No description provided for @contrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get contrasena;
+
+  /// No description provided for @registrarse.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrarse'**
+  String get registrarse;
 }
 
 class _AppLocalizationsDelegate

@@ -51,4 +51,22 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get crearCuenta => 'Crear una cuenta';
+
+  @override
+  String get nombreUsuario => 'Nombre de usuario';
+
+  @override
+  String get correoElectronico => 'Correo electrónico';
+
+  @override
+  String get ayudaContrasena => 'Asegúrate de que tenga 8 caracteres o más.';
+
+  @override
+  String get contrasena => 'Contraseña';
+
+  @override
+  String get registrarse => 'Registrarse';
 }
