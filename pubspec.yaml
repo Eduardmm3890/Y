@@ -14,7 +14,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  cryptography: ^2.9.0
   supabase_flutter: any
 
   cupertino_ui: any
