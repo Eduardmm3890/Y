@@ -1,31 +1,29 @@
+/// Perfil del usuario (tabla public.profiles de Supabase).
+/// La fila la crea el trigger handle_new_user al registrarse.
 class Profile {
-  final int userId;
-  final String username;
-  final String profilePicture;
-  final String bannerPicture;
+  final String userId; // uuid de Supabase Auth (columna user_id)
+  final String profileImage;
+  final String profileBanner;
 
   Profile({
     required this.userId,
-    required this.username,
-    required this.profilePicture,
-    required this.bannerPicture,
+    required this.profileImage,
+    required this.profileBanner,
   });
 
   Map<String, dynamic> toMap() {
     return {
       'user_id': userId,
-      'username': username,
-      'profilePicture': profilePicture,
-      'bannerPicture': bannerPicture,
+      'profile_image': profileImage,
+      'profile_banner': profileBanner,
     };
   }
 
   factory Profile.fromMap(Map<String, dynamic> map) {
     return Profile(
       userId: map['user_id'],
-      username: map['username'],
-      profilePicture: map['profilePicture'],
-      bannerPicture: map['bannerPicture'],
+      profileImage: map['profile_image'],
+      profileBanner: map['profile_banner'],
     );
   }
 }

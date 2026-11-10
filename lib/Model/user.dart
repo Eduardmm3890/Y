@@ -1,27 +1,22 @@
-class User{
-  final int? id;
+/// Usuario de la app (tabla public.users de Supabase).
+/// El correo y la contraseña los guarda Supabase Auth, no esta tabla.
+class User {
+  final String id; // uuid de Supabase Auth (columna user_id)
   final String username;
-  final String email;
-  final String password;
 
+  User({required this.id, required this.username});
 
-  User({this.id, required this.username, required this.email, required this.password});
-
-  Map<String, dynamic> toMap(){
+  Map<String, dynamic> toMap() {
     return {
-      'id': id,
+      'user_id': id,
       'username': username,
-      'email': email,
-      'password': password,
     };
   }
 
-  factory User.fromMap(Map<String, dynamic> map){
+  factory User.fromMap(Map<String, dynamic> map) {
     return User(
-      id: map['id'],
+      id: map['user_id'],
       username: map['username'],
-      email: map['email'],
-      password: map['password']
     );
   }
 }

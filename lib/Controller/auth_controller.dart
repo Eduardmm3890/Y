@@ -1,58 +1,68 @@
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 import 'package:y/Model/db.dart';
-import 'package:y/Model/user.dart';
-import 'package:y/Model/profile.dart';
-import 'package:y/Controller/password_hashes.dart';
+
+/// Resultado de registrarse o iniciar sesión.
+/// La vista lo convierte en un texto en español o inglés (l10n).
+enum AuthResult {
+  ok,
+  emptyFields,
+  invalidEmail,
+  shortPassword,
+  usernameTaken,
+  emailTaken,
+  wrongCredentials,
+  unknownError,
+}
 
 class AuthController {
-  // Función para registrar usuarios
-  Future<String> registerUser(
-    String username,
-    String email,
-    String password,
-  ) async {
-    String hashedPassword = await PasswordHashes.hashPassword(password);
+  final DB _db = DB();
 
-    if (username.isEmpty) return 'Falta el nombre de usuario';
-    if (email.isEmpty) return 'Falta el email';
+  static const int minPasswordLength = 8;
 
-    final existeCurUser = await DB().getUser(-1, username, email);
-    if (existeCurUser.isNotEmpty) {
-      return 'Nombre de usuario o email registrado';
+  Future<AuthResult> registerUser(
+      String username,
+      String email,
+      String password,
+      ) async {
+    username = username.trim();
+    email = email.trim();
+
+    if (username.isEmpty || email.isEmpty || password.isEmpty) {
+      return AuthResult.emptyFields;
     }
+    if (!_isValidEmail(email)) return AuthResult.invalidEmail;
+    if (password.length < minPasswordLength) return AuthResult.shortPassword;
 
-    User user = User(
-      username: username,
-      email: email,
-      password: hashedPassword,
-    );
-
-    final res = await DB().insertUser(user);
-    if (res['code'] != 1) return res['message'];
-
-    var querry = await DB().getUser(-1, username, email);
-
-    int userId = querry[0]['id'];
-    Profile profile = Profile(
-      userId: userId,
-      username: username,
-      profilePicture: '/assets/images/photo_profile.png',
-      bannerPicture: '/assets/images/background_default_images.png',
-    );
-
-    final profileRes = await DB().insertProfile(profile);
-    return profileRes['message'];
+    try {
+      if (await _db.usernameExists(username)) return AuthResult.usernameTaken;
+      await _db.signUp(email, password, username);
+      return AuthResult.ok;
+    } on AuthException catch (e) {
+      if (e.code == 'user_already_exists') return AuthResult.emailTaken;
+      return AuthResult.unknownError;
+    } catch (_) {
+      return AuthResult.unknownError;
+    }
   }
 
-  Future<bool> loginUser(String email, String password) async {
-    final existUser = await DB().getUser(-1, '', email);
+  Future<AuthResult> loginUser(String email, String password) async {
+    email = email.trim();
+    if (email.isEmpty || password.isEmpty) return AuthResult.emptyFields;
 
-    if (existUser.isEmpty) return false;
+    try {
+      await _db.signIn(email, password);
+      return AuthResult.ok;
+    } on AuthException catch (e) {
+      if (e.code == 'invalid_credentials') return AuthResult.wrongCredentials;
+      return AuthResult.unknownError;
+    } catch (_) {
+      return AuthResult.unknownError;
+    }
+  }
 
-    final storeHash = existUser[0]['password'] as String?;
-    if (storeHash == null) return false;
-    bool res = await PasswordHashes.verifyPassword(password, storeHash);
+  Future<void> logoutUser() => _db.signOut();
 
-    if (res) return true;
-    return false;
+  bool _isValidEmail(String email) {
+    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
   }
 }
