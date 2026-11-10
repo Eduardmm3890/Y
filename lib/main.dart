@@ -1,10 +1,19 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'View/home.dart';
 import 'View/following.dart';
+
 import 'package:y/l10n/app_localizations.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'app_config.dart';
 
-void main() {
+void main() async {
+  await Supabase.initialize(
+    url: AppConfig.dbURL,
+    publishableKey: AppConfig.publishableKey,
+  );
+
   runApp(const MainApp());
 }
 
@@ -15,7 +24,7 @@ class MainApp extends StatefulWidget {
   State<MainApp> createState() => _MainApp();
 }
 
-class _MainApp extends State<MainApp>{
+class _MainApp extends State<MainApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -27,7 +36,7 @@ class _MainApp extends State<MainApp>{
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: HomePage()
+      home: HomePage(),
     );
   }
 }
@@ -39,33 +48,26 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePage();
 }
 
-class _HomePage extends State<HomePage>{
-
+class _HomePage extends State<HomePage> {
   int _select = 0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final  List<String> titles = [
-      l10n.inicio,
-      l10n.siguiendo
-    ];
+    final List<String> titles = [l10n.inicio, l10n.siguiendo];
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppConfig.appName),
+        title: Text(
+          AppConfig.appName,
+          style: TextStyle(color: Colors.white, fontSize: 20.0),
+        ),
         backgroundColor: Colors.blue,
       ),
-      body: IndexedStack(
-        index: _select,
-        children: [
-          Home(),
-          Following()
-        ],
-      ),
+      body: IndexedStack(index: _select, children: [Home(), Following()]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _select,
-        onDestinationSelected: (int index){
+        onDestinationSelected: (int index) {
           setState(() {
             _select = index;
           });
@@ -80,7 +82,7 @@ class _HomePage extends State<HomePage>{
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
             label: titles[1],
-          )
+          ),
         ],
       ),
     );

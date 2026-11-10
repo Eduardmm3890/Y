@@ -1,83 +1,46 @@
-import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
-import 'package:y/app_config.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 import 'package:y/Model/user.dart';
-import 'package:y/Model/profile.dart';
 
-class DB{
-  static final DB instance = DB._instance();
-  static Database? _database;
+/// Acceso a Supabase: autenticación (Supabase Auth) y tablas.
+/// Las filas de users y profiles las crea el trigger handle_new_user
+/// cuando Auth registra un usuario; por eso aquí no hay inserts.
+class DB {
+  final supabase = Supabase.instance.client;
 
-  DB._instance();
-
-  Future<Database> get db async{
-    _database ??= await initDB();
-    return _database!;
+  /// Registra al usuario en Supabase Auth. El username viaja en los
+  /// metadatos y el trigger lo guarda en public.users.
+  Future<AuthResponse> signUp(String email, String password, String username) {
+    return supabase.auth.signUp(
+      email: email,
+      password: password,
+      data: {'username': username},
+    );
   }
 
-  Future<Database> initDB() async {
-    String databasePath = await getDatabasesPath();
-    String path = join(databasePath, AppConfig.dbName);
-
-    return await openDatabase(path, version: AppConfig.dbVersion, onCreate: _onCreate);
+  Future<AuthResponse> signIn(String email, String password) {
+    return supabase.auth.signInWithPassword(email: email, password: password);
   }
 
-  Future _onCreate(Database db, int version) async{
-    await db.execute('''
-      CREATE TABLE users (
-        user_id INTEGER PRIMARY KEY,
-        username TEXT,
-        email TEXT,
-        password TEXT,
-      )
-    ''');
-
-    await db.execute('''
-      CREATE TABLE profiles (
-        user_id INTEGER PRIMARY KEY,
-        profile_image TEXT,
-        profile_banner TEXT,
-        FOREIGN KEY (user_id) REFERENCES users(user_id)
-      )
-    ''');
-
-    await db.execute('''
-      CREATE TABLE posts (
-        user_id INTEGER NOT NULL,
-        post_id INTEGER PRIMARY KEY,
-        asoc_post_id INTEGER,
-        tittle TEXT NOT NULL,
-        content TEXT NOT NULL,
-        FOREIGN KEY (user_id) REFERENCES users(user_id)
-      )
-    ''');
-
-    await db.execute('''
-      CREATE TABLE content (
-        post_id INTEGER PRIMARY KEY,
-        url TEXT,
-        FOREIGN KEY (post_id) REFERENCES posts(post_id)
-      )
-    ''');
+  Future<void> signOut() {
+    return supabase.auth.signOut();
   }
 
-  Future<int> insertUser(User user) async{
-    Database db = await instance.db;
-    return await db.insert('users', user.toMap());
+  /// true si ya existe un usuario con ese username.
+  Future<bool> usernameExists(String username) async {
+    final fila = await supabase
+        .from('users')
+        .select('user_id')
+        .eq('username', username)
+        .maybeSingle();
+    return fila != null;
   }
 
-  Future<int> updateUser(User user) async{
-    Database db = await instance.db;
-    return await db.update('users', user.toMap(), where: 'id = ?', whereArgs: [user.id]);
-  }
-
-  Future<int> insertProfile(Profile profile) async{
-    Database db = await instance.db;
-    return await db.insert('profile', profile.toMap());
-  }
-
-  Future<int> updateProfile(Profile profile) async{
-    Database db = await instance.db;
-    return await db.update('profile', profile.toMap(), where: 'id = ?', whereArgs: [profile.id]);
+  /// Cambia el username. La política RLS solo lo permite
+  /// para el usuario con la sesión iniciada.
+  Future<void> updateUser(User user) async {
+    await supabase
+        .from('users')
+        .update({'username': user.username})
+        .eq('user_id', user.id);
   }
 }
