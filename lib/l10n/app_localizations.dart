@@ -211,6 +211,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Regístrate'**
   String get registrate;
+
+  /// No description provided for @errorCamposVacios.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa todos los campos.'**
+  String get errorCamposVacios;
+
+  /// No description provided for @errorCorreoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un correo electrónico válido.'**
+  String get errorCorreoInvalido;
+
+  /// No description provided for @errorContrasenaCorta.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña debe tener 8 caracteres o más.'**
+  String get errorContrasenaCorta;
+
+  /// No description provided for @errorUsuarioEnUso.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese nombre de usuario ya está en uso.'**
+  String get errorUsuarioEnUso;
+
+  /// No description provided for @errorCorreoEnUso.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una cuenta con ese correo.'**
+  String get errorCorreoEnUso;
+
+  /// No description provided for @errorCredenciales.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo o contraseña incorrectos.'**
+  String get errorCredenciales;
+
+  /// No description provided for @errorDesconocido.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un error. Inténtalo de nuevo.'**
+  String get errorDesconocido;
 }
 
 class _AppLocalizationsDelegate

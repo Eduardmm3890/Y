@@ -78,4 +78,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrate => 'Sign up';
+
+  @override
+  String get errorCamposVacios => 'Fill in all the fields.';
+
+  @override
+  String get errorCorreoInvalido => 'Enter a valid email address.';
+
+  @override
+  String get errorContrasenaCorta =>
+      'The password must have 8 characters or more.';
+
+  @override
+  String get errorUsuarioEnUso => 'That username is already taken.';
+
+  @override
+  String get errorCorreoEnUso => 'An account with that email already exists.';
+
+  @override
+  String get errorCredenciales => 'Incorrect email or password.';
+
+  @override
+  String get errorDesconocido => 'Something went wrong. Please try again.';
 }

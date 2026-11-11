@@ -17,5 +17,13 @@
     "registrarse": "Sign up",
     "iniciaSesion": "Sign in",
     "iniciarSesion": "Sign in",
-    "registrate": "Sign up"
+    "registrate": "Sign up",
+
+    "errorCamposVacios": "Fill in all the fields.",
+    "errorCorreoInvalido": "Enter a valid email address.",
+    "errorContrasenaCorta": "The password must have 8 characters or more.",
+    "errorUsuarioEnUso": "That username is already taken.",
+    "errorCorreoEnUso": "An account with that email already exists.",
+    "errorCredenciales": "Incorrect email or password.",
+    "errorDesconocido": "Something went wrong. Please try again."
 }
