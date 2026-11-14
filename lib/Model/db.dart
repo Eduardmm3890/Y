@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 import 'package:y/Model/user.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Acceso a Supabase: autenticación (Supabase Auth) y tablas.
 /// Las filas de users y profiles las crea el trigger handle_new_user
@@ -42,5 +43,39 @@ class DB {
         .from('users')
         .update({'username': user.username})
         .eq('user_id', user.id);
+  }
+
+  /// Subir imagen de la foto de perfil al bucket 'media'.
+  /// Se guarda el archivo en la carpeta 'profile picture'
+  Future<void> uploadProfilePicture(XFile file, String filename) async {
+    final bytes = await file.readAsBytes();
+    String path = 'profile picture/$filename';
+    await supabase.storage.from('media').uploadBinary(path, bytes);
+
+    int size = await file.length();
+
+    await supabase.from('media').insert({
+      'path': path,
+      'bucket': 'media',
+      'file_name': filename,
+      'byte_size': size,
+    });
+  }
+
+  /// Subir imagen de la foto de perfil al bucket 'media'.
+  /// Se guarda el archivo en la carpeta 'profile picture'
+  Future<void> uploadProfileBanner(XFile file, String filename) async {
+    final bytes = await file.readAsBytes();
+    String path = 'profile banner/$filename';
+    await supabase.storage.from('media').uploadBinary(path, bytes);
+
+    int size = await file.length();
+
+    await supabase.from('media').insert({
+      'path': path,
+      'bucket': 'media',
+      'file_name': filename,
+      'byte_size': size,
+    });
   }
 }
