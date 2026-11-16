@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 import 'package:y/Model/user.dart';
+import 'package:y/Model/profile.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// Acceso a Supabase: autenticación (Supabase Auth) y tablas.
@@ -77,5 +78,19 @@ class DB {
       'file_name': filename,
       'byte_size': size,
     });
+  }
+
+  /// Consulta sobre un solo perfil de usuario
+  /// Retorna null, si no se encontro dicho perfil
+  /// Caso contario, retorna un Profile
+  Future<Profile?> findProfile(String userId) async {
+    final data = await supabase
+        .from('profile')
+        .select()
+        .eq('user_id', userId)
+        .maybeSingle();
+
+    if (data == null) return null;
+    return Profile.fromMap(data);
   }
 }
