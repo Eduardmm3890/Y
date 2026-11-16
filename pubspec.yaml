@@ -17,7 +17,6 @@ dependencies:
   supabase_flutter: any
   image_picker: any
 
-
   cupertino_ui: any
 dev_dependencies:
   flutter_test:
