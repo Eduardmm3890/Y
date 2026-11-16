@@ -8,7 +8,7 @@ class Like {
     return {'user_id': userId, 'post_id': postId};
   }
 
-  Like fromMap(Map<String, dynamic> map) {
+  factory Like.fromMap(Map<String, dynamic> map) {
     return Like(userId: map['user_id'], postId: map['post_id']);
   }
 }

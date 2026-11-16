@@ -8,7 +8,7 @@ class Follow {
     return {'follower_id': followerId, 'follow_id': followId};
   }
 
-  Follow fromMap(Map<String, dynamic> map) {
+  factory Follow.fromMap(Map<String, dynamic> map) {
     return Follow(followerId: map['follower_id'], followId: map['follow_id']);
   }
 }

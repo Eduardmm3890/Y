@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 import 'package:y/Model/user.dart';
 import 'package:y/Model/profile.dart';
+import 'package:y/Model/media.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// Acceso a Supabase: autenticación (Supabase Auth) y tablas.
@@ -92,5 +93,19 @@ class DB {
 
     if (data == null) return null;
     return Profile.fromMap(data);
+  }
+
+  /// Consultar sobre un archivo multimedia
+  /// Returna null, si no se encontro el archivo
+  /// Retura Media en caso contrario
+  Future<Media?> findMedia(String mediaId) async{
+    final data = await supabase
+        .from('media')
+        .select()
+        .eq('media_id', mediaId)
+        .maybeSingle();
+    
+    if (data == null) return null;
+    return Media.fromMap(data);
   }
 }

@@ -23,7 +23,7 @@ class Post {
     };
   }
 
-  Post fromMap(Map<String, dynamic> map) {
+  factory Post.fromMap(Map<String, dynamic> map) {
     return Post(
       userId: map['user_id'],
       postId: map['post_id'],

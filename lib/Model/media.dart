@@ -23,7 +23,7 @@ class Media {
     };
   }
 
-  Media fromMap(Map<String, dynamic> map){
+  factory Media.fromMap(Map<String, dynamic> map){
     return Media(
       mediaId: map['media_id'],
       path: map['path'],

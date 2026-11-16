@@ -17,7 +17,7 @@ class File{
     };
   }
 
-  File fromMap(Map<String, dynamic> map){
+  factory File.fromMap(Map<String, dynamic> map){
     return File(
       position: map['position'],
       postId: map['post_id'],
