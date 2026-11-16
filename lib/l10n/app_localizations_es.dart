@@ -51,4 +51,56 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get crearCuenta => 'Crear una cuenta';
+
+  @override
+  String get nombreUsuario => 'Nombre de usuario';
+
+  @override
+  String get correoElectronico => 'Correo electrónico';
+
+  @override
+  String get ayudaContrasena => 'Asegúrate de que tenga 8 caracteres o más.';
+
+  @override
+  String get contrasena => 'Contraseña';
+
+  @override
+  String get registrarse => 'Registrarse';
+
+  @override
+  String get iniciaSesion => 'Inicia sesión';
+
+  @override
+  String get iniciarSesion => 'Iniciar sesión';
+
+  @override
+  String get registrate => 'Regístrate';
+
+  @override
+  String get errorCamposVacios => 'Completa todos los campos.';
+
+  @override
+  String get errorCorreoInvalido => 'Escribe un correo electrónico válido.';
+
+  @override
+  String get errorContrasenaCorta =>
+      'La contraseña debe tener 8 caracteres o más.';
+
+  @override
+  String get errorUsuarioEnUso => 'Ese nombre de usuario ya está en uso.';
+
+  @override
+  String get errorCorreoEnUso => 'Ya existe una cuenta con ese correo.';
+
+  @override
+  String get errorCredenciales => 'Correo o contraseña incorrectos.';
+
+  @override
+  String get errorDesconocido => 'Ocurrió un error. Inténtalo de nuevo.';
+
+  @override
+  String get cerrarSesion => 'Cerrar sesión';
 }

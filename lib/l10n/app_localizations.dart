@@ -157,6 +157,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{cantidad, plural, =1{1 post} other{{cantidad} posts}}'**
   String cantidadPosts(int cantidad);
+
+  /// No description provided for @crearCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear una cuenta'**
+  String get crearCuenta;
+
+  /// No description provided for @nombreUsuario.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de usuario'**
+  String get nombreUsuario;
+
+  /// No description provided for @correoElectronico.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get correoElectronico;
+
+  /// No description provided for @ayudaContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Asegúrate de que tenga 8 caracteres o más.'**
+  String get ayudaContrasena;
+
+  /// No description provided for @contrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get contrasena;
+
+  /// No description provided for @registrarse.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrarse'**
+  String get registrarse;
+
+  /// No description provided for @iniciaSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión'**
+  String get iniciaSesion;
+
+  /// No description provided for @iniciarSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get iniciarSesion;
+
+  /// No description provided for @registrate.
+  ///
+  /// In es, this message translates to:
+  /// **'Regístrate'**
+  String get registrate;
+
+  /// No description provided for @errorCamposVacios.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa todos los campos.'**
+  String get errorCamposVacios;
+
+  /// No description provided for @errorCorreoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un correo electrónico válido.'**
+  String get errorCorreoInvalido;
+
+  /// No description provided for @errorContrasenaCorta.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña debe tener 8 caracteres o más.'**
+  String get errorContrasenaCorta;
+
+  /// No description provided for @errorUsuarioEnUso.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese nombre de usuario ya está en uso.'**
+  String get errorUsuarioEnUso;
+
+  /// No description provided for @errorCorreoEnUso.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una cuenta con ese correo.'**
+  String get errorCorreoEnUso;
+
+  /// No description provided for @errorCredenciales.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo o contraseña incorrectos.'**
+  String get errorCredenciales;
+
+  /// No description provided for @errorDesconocido.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un error. Inténtalo de nuevo.'**
+  String get errorDesconocido;
+
+  /// No description provided for @cerrarSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get cerrarSesion;
 }
 
 class _AppLocalizationsDelegate

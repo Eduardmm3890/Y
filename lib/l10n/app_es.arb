@@ -23,5 +23,23 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "crearCuenta": "Crear una cuenta",
+    "nombreUsuario": "Nombre de usuario",
+    "correoElectronico": "Correo electrónico",
+    "ayudaContrasena": "Asegúrate de que tenga 8 caracteres o más.",
+    "contrasena": "Contraseña",
+    "registrarse": "Registrarse",
+    "iniciaSesion": "Inicia sesión",
+    "iniciarSesion": "Iniciar sesión",
+    "registrate": "Regístrate",
+
+    "errorCamposVacios": "Completa todos los campos.",
+    "errorCorreoInvalido": "Escribe un correo electrónico válido.",
+    "errorContrasenaCorta": "La contraseña debe tener 8 caracteres o más.",
+    "errorUsuarioEnUso": "Ese nombre de usuario ya está en uso.",
+    "errorCorreoEnUso": "Ya existe una cuenta con ese correo.",
+    "errorCredenciales": "Correo o contraseña incorrectos.",
+    "errorDesconocido": "Ocurrió un error. Inténtalo de nuevo.",
+    "cerrarSesion": "Cerrar sesión"
 }
