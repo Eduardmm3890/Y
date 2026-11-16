@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'View/home.dart';
 import 'View/following.dart';
 import 'View/login.dart';
+import 'Controller/auth_controller.dart';
 
 import 'package:y/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -13,10 +14,10 @@ void main() async {
   await Supabase.initialize(
     url: AppConfig.dbURL,
     publishableKey: AppConfig.publishableKey,
-    // Cierre de sesión automatico temporal por motivo de pruebas y por falta de una función de cierre de sesión
-    authOptions: FlutterAuthClientOptions(
-      localStorage: const EmptyLocalStorage(),
-    ),
+    // // Cierre de sesión automatico temporal por motivo de pruebas y por falta de una función de cierre de sesión
+    // authOptions: FlutterAuthClientOptions(
+    //   localStorage: const EmptyLocalStorage(),
+    // ),
   );
 
   runApp(const MainApp());
@@ -80,12 +81,28 @@ class _HomePage extends State<HomePage> {
         ),
         backgroundColor: Colors.blue,
         actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Text(
-                nombre,
-                style: const TextStyle(color: Colors.white, fontSize: 16),
+          PopupMenuButton<String>(
+            tooltip: nombre,
+            onSelected: (value) async {
+              if (value == 'logout') await AuthController().logoutUser();
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem<String>(
+                value: 'logout',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.logout, size: 18),
+                    const SizedBox(width: 10),
+                    Text(AppLocalizations.of(context)!.cerrarSesion),
+                  ],
+                ),
+              ),
+            ],
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(nombre, style: const TextStyle(color: Colors.white, fontSize: 16)),
               ),
             ),
           ),

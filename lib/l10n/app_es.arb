@@ -40,5 +40,6 @@
     "errorUsuarioEnUso": "Ese nombre de usuario ya está en uso.",
     "errorCorreoEnUso": "Ya existe una cuenta con ese correo.",
     "errorCredenciales": "Correo o contraseña incorrectos.",
-    "errorDesconocido": "Ocurrió un error. Inténtalo de nuevo."
+    "errorDesconocido": "Ocurrió un error. Inténtalo de nuevo.",
+    "cerrarSesion": "Cerrar sesión"
 }

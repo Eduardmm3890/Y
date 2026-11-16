@@ -25,5 +25,6 @@
     "errorUsuarioEnUso": "That username is already taken.",
     "errorCorreoEnUso": "An account with that email already exists.",
     "errorCredenciales": "Incorrect email or password.",
-    "errorDesconocido": "Something went wrong. Please try again."
+    "errorDesconocido": "Something went wrong. Please try again.",
+    "cerrarSesion": "Log out"
 }

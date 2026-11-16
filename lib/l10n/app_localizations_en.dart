@@ -100,4 +100,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorDesconocido => 'Something went wrong. Please try again.';
+
+  @override
+  String get cerrarSesion => 'Log out';
 }

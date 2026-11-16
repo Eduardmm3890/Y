@@ -253,6 +253,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ocurrió un error. Inténtalo de nuevo.'**
   String get errorDesconocido;
+
+  /// No description provided for @cerrarSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get cerrarSesion;
 }
 
 class _AppLocalizationsDelegate
