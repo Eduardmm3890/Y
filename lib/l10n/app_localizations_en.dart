@@ -103,4 +103,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cerrarSesion => 'Log out';
+
+  @override
+  String get verPerfil => 'View profile';
 }

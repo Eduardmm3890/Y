@@ -5,11 +5,12 @@ import 'package:y/View/post_card.dart';
 import 'package:y/View/y_colors.dart';
 
 /// Vista Perfil (issue #23) con las pestañas Posts (#24) y Likes (#25).
-/// Se abre al tocar el nombre o la foto del autor de un post.
+/// Se abre al tocar el autor de un post (usuario = su username)
+/// o desde el menú "Ver perfil" (usuario = null: perfil propio, con datos de Supabase).
 class Profile extends StatefulWidget {
-  final String usuario;
+  final String? usuario;
 
-  const Profile({super.key, required this.usuario});
+  const Profile({super.key, this.usuario});
 
   @override
   State<Profile> createState() => _Profile();
@@ -18,12 +19,52 @@ class Profile extends StatefulWidget {
 class _Profile extends State<Profile> {
   final FeedController _controller = FeedController();
 
+  late final Future<Map<String, dynamic>> _perfil = widget.usuario == null
+      ? _controller.perfilPropio()
+      : Future.value(_controller.perfil(widget.usuario!));
+
   @override
   Widget build(BuildContext context) {
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _perfil,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          debugPrint('Error cargando perfil: ${snapshot.error}');
+          return _esqueleto(
+            context,
+            Text(AppLocalizations.of(context)!.errorDesconocido),
+          );
+        }
+        if (!snapshot.hasData) {
+          return _esqueleto(context, const CircularProgressIndicator());
+        }
+        return _contenido(context, snapshot.data!);
+      },
+    );
+  }
+
+  /// Pantalla vacía con botón de volver, para la carga y los errores.
+  Widget _esqueleto(BuildContext context, Widget hijo) {
+    return Scaffold(
+      backgroundColor: YColors.fondo(context),
+      appBar: AppBar(
+        backgroundColor: YColors.fondo(context),
+        foregroundColor: YColors.texto(context),
+        surfaceTintColor: Colors.transparent,
+      ),
+      body: Center(child: hijo),
+    );
+  }
+
+  Widget _contenido(BuildContext context, Map<String, dynamic> perfil) {
     final l10n = AppLocalizations.of(context)!;
-    final perfil = _controller.perfil(widget.usuario);
-    final posts = _controller.postsDe(widget.usuario);
-    final likes = _controller.likesDe(widget.usuario);
+    // Perfil todavía no tiene posts ni likes reales.
+    final posts = widget.usuario == null
+        ? <Map<String, dynamic>>[]
+        : _controller.postsDe(widget.usuario!);
+    final likes = widget.usuario == null
+        ? <Map<String, dynamic>>[]
+        : _controller.likesDe(widget.usuario!);
 
     return DefaultTabController(
       length: 2,
@@ -103,6 +144,12 @@ class _Cabecera extends StatelessWidget {
                     gradient: LinearGradient(
                       colors: [color.withValues(alpha: 0.45), color, Color.lerp(color, Colors.black, 0.25)!],
                     ),
+                    image: perfil['bannerUrl'] == null
+                        ? null
+                        : DecorationImage(
+                            image: NetworkImage(perfil['bannerUrl']),
+                            fit: BoxFit.cover,
+                          ),
                   ),
                 ),
                 // Fila del botón Seguir
@@ -110,7 +157,7 @@ class _Cabecera extends StatelessWidget {
                   height: 56,
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: Padding(
+                    child: perfil['propio'] == true ? null : Padding(
                       padding: const EdgeInsets.only(right: 16),
                       child: ElevatedButton(
                         onPressed: () {},
@@ -135,7 +182,7 @@ class _Cabecera extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(color: YColors.fondo(context), shape: BoxShape.circle),
-                child: Avatar(nombre: perfil['nombre'], color: color, radio: 40),
+                child: Avatar(nombre: perfil['nombre'], color: color, radio: 40, imagenUrl: perfil['imagenUrl']),
               ),
             ),
           ],

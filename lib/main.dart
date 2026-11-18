@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'View/home.dart';
 import 'View/following.dart';
 import 'View/login.dart';
+import 'View/profile.dart';
 import 'Controller/auth_controller.dart';
 
 import 'package:y/l10n/app_localizations.dart';
@@ -84,9 +85,27 @@ class _HomePage extends State<HomePage> {
           PopupMenuButton<String>(
             tooltip: nombre,
             onSelected: (value) async {
-              if (value == 'logout') await AuthController().logoutUser();
+              if (value == 'profile') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const Profile()),
+                );
+              } else if (value == 'logout') {
+                await AuthController().logoutUser();
+              }
             },
             itemBuilder: (context) => [
+              PopupMenuItem<String>(
+                value: 'profile',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.person_outline, size: 18),
+                    const SizedBox(width: 10),
+                    Text(l10n.verPerfil),
+                  ],
+                ),
+              ),
               PopupMenuItem<String>(
                 value: 'logout',
                 child: Row(

@@ -86,10 +86,11 @@ class DB {
   /// Caso contario, retorna un Profile
   Future<Profile?> findProfile(String userId) async {
     final data = await supabase
-        .from('profile')
+        .from('profiles')
         .select()
         .eq('user_id', userId)
         .maybeSingle();
+    print('PROFILE ROW: $data');
 
     if (data == null) return null;
     return Profile.fromMap(data);
@@ -107,5 +108,31 @@ class DB {
     
     if (data == null) return null;
     return Media.fromMap(data);
+  }
+
+  /// Id del usuario con la sesión iniciada (null si no hay sesión).
+  String? get currentUserId => supabase.auth.currentUser?.id;
+
+  /// Fecha en que se creó la cuenta del usuario con la sesión iniciada.
+  DateTime? get currentUserCreatedAt {
+    final fecha = supabase.auth.currentUser?.createdAt;
+    return fecha == null ? null : DateTime.parse(fecha);
+  }
+
+  /// Busca un usuario por su id. Retorna null si no existe.
+  Future<User?> findUser(String userId) async {
+    final data = await supabase
+        .from('users')
+        .select()
+        .eq('user_id', userId)
+        .maybeSingle();
+
+    if (data == null) return null;
+    return User.fromMap(data);
+  }
+
+  /// URL para mostrar un archivo de la tabla media.
+  String mediaUrl(Media media) {
+    return supabase.storage.from('media').getPublicUrl(media.path);
   }
 }

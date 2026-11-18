@@ -41,5 +41,7 @@
     "errorCorreoEnUso": "Ya existe una cuenta con ese correo.",
     "errorCredenciales": "Correo o contraseña incorrectos.",
     "errorDesconocido": "Ocurrió un error. Inténtalo de nuevo.",
-    "cerrarSesion": "Cerrar sesión"
+    "cerrarSesion": "Cerrar sesión",
+
+    "verPerfil": "Ver perfil"
 }

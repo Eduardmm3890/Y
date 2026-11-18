@@ -26,5 +26,7 @@
     "errorCorreoEnUso": "An account with that email already exists.",
     "errorCredenciales": "Incorrect email or password.",
     "errorDesconocido": "Something went wrong. Please try again.",
-    "cerrarSesion": "Log out"
+    "cerrarSesion": "Log out",
+
+    "verPerfil": "View profile"
 }
