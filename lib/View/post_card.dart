@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:y/l10n/app_localizations.dart';
 import 'package:y/View/y_colors.dart';
 import 'package:video_player/video_player.dart';
+import 'package:y/Model/db.dart';
+import 'package:y/View/comments_page.dart';
+import 'package:y/View/user_list.dart';
 
 /// Tarjeta de post (issue #10). La usan Inicio, Siguiendo y Perfil.
 /// Recibe los datos ya listos para mostrar; todavía no tiene funcionalidad.
@@ -19,6 +22,7 @@ class PostCard extends StatelessWidget {
   final VoidCallback? onAutorTap;
   final String? imagenUrlAutor;
   final List<Map<String, String>> medios;
+  final String? postId;
 
   const PostCard({
     super.key,
@@ -35,12 +39,18 @@ class PostCard extends StatelessWidget {
     this.onAutorTap,
     this.imagenUrlAutor,
     this.medios = const [],
+    this.postId,
   });
 
   /// Crea la tarjeta desde un post que ya trae los datos del autor
   /// (ver FeedController).
-  factory PostCard.desdeMapa(Map<String, dynamic> p, {VoidCallback? onAutorTap}) {
+  factory PostCard.desdeMapa(
+    Map<String, dynamic> p, {
+    VoidCallback? onAutorTap,
+  }) {
     return PostCard(
+      key: ValueKey(p['postId']),
+      postId: p['postId'] as String?,
       nombre: p['nombre'],
       usuario: p['usuario'],
       colorAvatar: p['color'],
@@ -74,7 +84,12 @@ class PostCard extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: onAutorTap,
-            child: Avatar(nombre: nombre, color: colorAvatar, radio: 20, imagenUrl: imagenUrlAutor),
+            child: Avatar(
+              nombre: nombre,
+              color: colorAvatar,
+              radio: 20,
+              imagenUrl: imagenUrlAutor,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -88,16 +103,21 @@ class PostCard extends StatelessWidget {
                       child: GestureDetector(
                         onTap: onAutorTap,
                         child: Text.rich(
-                          TextSpan(children: [
-                            TextSpan(
-                              text: nombre,
-                              style: TextStyle(fontWeight: FontWeight.bold, color: YColors.texto(context)),
-                            ),
-                            TextSpan(
-                              text: ' @$usuario · $tiempo',
-                              style: TextStyle(color: secundario),
-                            ),
-                          ]),
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: nombre,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: YColors.texto(context),
+                                ),
+                              ),
+                              TextSpan(
+                                text: ' @$usuario · $tiempo',
+                                style: TextStyle(color: secundario),
+                              ),
+                            ],
+                          ),
                           style: const TextStyle(fontSize: 15),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -111,10 +131,15 @@ class PostCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text.rich(
-                      TextSpan(children: [
-                        TextSpan(text: '${l10n.enRespuestaA} '),
-                        TextSpan(text: '@$respuestaA', style: const TextStyle(color: YColors.azul)),
-                      ]),
+                      TextSpan(
+                        children: [
+                          TextSpan(text: '${l10n.enRespuestaA} '),
+                          TextSpan(
+                            text: '@$respuestaA',
+                            style: const TextStyle(color: YColors.azul),
+                          ),
+                        ],
+                      ),
                       style: TextStyle(fontSize: 14, color: secundario),
                     ),
                   ),
@@ -122,7 +147,11 @@ class PostCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
                     texto,
-                    style: TextStyle(fontSize: 15, height: 1.33, color: YColors.texto(context)),
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 1.33,
+                      color: YColors.texto(context),
+                    ),
                   ),
                 ),
                 if (medios.isNotEmpty)
@@ -141,29 +170,127 @@ class PostCard extends StatelessWidget {
                   ),
                 const SizedBox(height: 12),
                 // Acciones: comentarios y likes
-                Row(
-                  children: [
-                    Icon(Icons.chat_bubble_outline, size: 18, color: secundario),
-                    const SizedBox(width: 6),
-                    Text('$comentarios', style: TextStyle(fontSize: 13, color: secundario)),
-                    const SizedBox(width: 48),
-                    Icon(
-                      like ? Icons.favorite : Icons.favorite_border,
-                      size: 18,
-                      color: like ? YColors.rosaLike : secundario,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '$likes',
-                      style: TextStyle(fontSize: 13, color: like ? YColors.rosaLike : secundario),
-                    ),
-                  ],
+                _PostActions(
+                  postId: postId,
+                  comments: comentarios,
+                  likes: likes,
+                  liked: like,
                 ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PostActions extends StatefulWidget {
+  final String? postId;
+  final int comments;
+  final int likes;
+  final bool liked;
+
+  const _PostActions({
+    required this.postId,
+    required this.comments,
+    required this.likes,
+    required this.liked,
+  });
+
+  @override
+  State<_PostActions> createState() => _PostActionsState();
+}
+
+class _PostActionsState extends State<_PostActions> {
+  late bool _liked = widget.liked;
+  late int _likes = widget.likes;
+  late int _comments = widget.comments;
+  bool _busy = false;
+
+  Future<void> _toggleLike() async {
+    final postId = widget.postId;
+    if (postId == null || _busy) return;
+    setState(() => _busy = true);
+    try {
+      final liked = await DB().toggleLike(postId);
+      final count = await DB().countLikes(postId);
+      if (mounted) {
+        setState(() {
+          _liked = liked;
+          _likes = count;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.updateLikeError(error.toString()))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openComments() async {
+    final postId = widget.postId;
+    if (postId == null) return;
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => CommentsPage(postId: postId)),
+    );
+    final count = await DB().countComments([postId]);
+    if (mounted) setState(() => _comments = count[postId] ?? 0);
+  }
+
+  void _openLikers() {
+    final postId = widget.postId;
+    if (postId == null) return;
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => UserListPage.likes(postId: postId)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final secondary = YColors.secundario(context);
+    return Row(
+      children: [
+        IconButton(
+          onPressed: widget.postId == null ? null : _openComments,
+          tooltip: l10n.viewReplies,
+          visualDensity: VisualDensity.compact,
+          icon: Icon(Icons.chat_bubble_outline, size: 18, color: secondary),
+        ),
+        Text('$_comments', style: TextStyle(fontSize: 13, color: secondary)),
+        const SizedBox(width: 32),
+        IconButton(
+          onPressed: _busy || widget.postId == null ? null : _toggleLike,
+          tooltip: _liked ? l10n.unlike : l10n.like,
+          visualDensity: VisualDensity.compact,
+          icon: Icon(
+            _liked ? Icons.favorite : Icons.favorite_border,
+            size: 18,
+            color: _liked ? YColors.rosaLike : secondary,
+          ),
+        ),
+        InkWell(
+          onTap: _openLikers,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              '$_likes',
+              style: TextStyle(
+                fontSize: 13,
+                color: _liked ? YColors.rosaLike : secondary,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -189,6 +316,7 @@ class _PostMediaCarouselState extends State<_PostMediaCarousel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: SizedBox(
@@ -225,13 +353,13 @@ class _PostMediaCarouselState extends State<_PostMediaCarousel> {
                   alignment: Alignment.centerLeft,
                   child: _FlechaCarrusel(
                     icon: Icons.chevron_left,
-                    tooltip: 'Archivo anterior',
+                    tooltip: l10n.previousFile,
                     onPressed: _paginaActual == 0
                         ? null
                         : () => _pageController.previousPage(
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeOut,
-                            ),
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOut,
+                          ),
                   ),
                 ),
               ),
@@ -241,13 +369,13 @@ class _PostMediaCarouselState extends State<_PostMediaCarousel> {
                   alignment: Alignment.centerRight,
                   child: _FlechaCarrusel(
                     icon: Icons.chevron_right,
-                    tooltip: 'Archivo siguiente',
+                    tooltip: l10n.nextFile,
                     onPressed: _paginaActual == widget.medios.length - 1
                         ? null
                         : () => _pageController.nextPage(
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeOut,
-                            ),
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOut,
+                          ),
                   ),
                 ),
               ),
@@ -261,9 +389,12 @@ class _PostMediaCarouselState extends State<_PostMediaCarousel> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     child: Text(
-                      '${_paginaActual + 1}/${widget.medios.length}',
+                      l10n.fileCounter(_paginaActual + 1, widget.medios.length),
                       style: const TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),
@@ -323,11 +454,14 @@ class _VideoPostState extends State<_VideoPost> {
   void initState() {
     super.initState();
     _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
-    _controller.initialize().then((_) {
-      if (mounted) setState(() {});
-    }).catchError((_) {
-      if (mounted) setState(() => _failed = true);
-    });
+    _controller
+        .initialize()
+        .then((_) {
+          if (mounted) setState(() {});
+        })
+        .catchError((_) {
+          if (mounted) setState(() => _failed = true);
+        });
   }
 
   @override
@@ -357,7 +491,9 @@ class _VideoPostState extends State<_VideoPost> {
             VideoPlayer(_controller),
             IconButton.filledTonal(
               onPressed: () => setState(() {
-                _controller.value.isPlaying ? _controller.pause() : _controller.play();
+                _controller.value.isPlaying
+                    ? _controller.pause()
+                    : _controller.play();
               }),
               icon: Icon(
                 _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
@@ -376,6 +512,7 @@ class Avatar extends StatelessWidget {
   final String nombre;
   final Color color;
   final double radio;
+
   /// Si existe, se muestra esta foto; si es null, las iniciales.
   final String? imagenUrl;
 
@@ -389,7 +526,10 @@ class Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final partes = nombre.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final partes = nombre
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty);
     final iniciales = partes.take(2).map((p) => p[0]).join();
     return CircleAvatar(
       radius: radio,
@@ -399,7 +539,11 @@ class Avatar extends StatelessWidget {
           ? null
           : Text(
               iniciales,
-              style: TextStyle(color: Colors.white, fontSize: radio * 0.8, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: radio * 0.8,
+                fontWeight: FontWeight.w500,
+              ),
             ),
     );
   }
@@ -425,13 +569,23 @@ class ImagenPost extends StatelessWidget {
             ? const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFB74D), Color(0xFFFF8A65), Color(0xFFF06292), Color(0xFF5C6BC0), Color(0xFF3949AB)],
+                colors: [
+                  Color(0xFFFFB74D),
+                  Color(0xFFFF8A65),
+                  Color(0xFFF06292),
+                  Color(0xFF5C6BC0),
+                  Color(0xFF3949AB),
+                ],
                 stops: [0.0, 0.38, 0.58, 0.59, 1.0],
               )
             : const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFC5E1A5), Color(0xFF7CB342), Color(0xFF33691E)],
+                colors: [
+                  Color(0xFFC5E1A5),
+                  Color(0xFF7CB342),
+                  Color(0xFF33691E),
+                ],
               ),
       ),
       child: atardecer
@@ -440,7 +594,10 @@ class ImagenPost extends StatelessWidget {
               child: Container(
                 width: 56,
                 height: 56,
-                decoration: const BoxDecoration(color: Color(0xE6FFF3E0), shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  color: Color(0xE6FFF3E0),
+                  shape: BoxShape.circle,
+                ),
               ),
             )
           : null,

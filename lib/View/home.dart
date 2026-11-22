@@ -17,28 +17,46 @@ class Home extends StatefulWidget {
 class _Home extends State<Home> {
   final FeedController _controller = FeedController();
 
-  late Future<List<Map<String, dynamic>>> _posts = _controller.cargarPosts();
+  late Future<List<Map<String, dynamic>>> _posts = _controller.cargarPosts(
+    publicOnly: true,
+  );
 
   Future<void> _recargar() async {
-    if (mounted) setState(() => _posts = _controller.cargarPosts());
+    if (mounted) {
+      setState(() => _posts = _controller.cargarPosts(publicOnly: true));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: YColors.fondo(context),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _posts,
         builder: (context, snapshot) {
-          if (snapshot.hasError) return Center(child: Text('No se pudo cargar el feed: ${snapshot.error}'));
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+          if (snapshot.hasError) {
+            return Center(
+              child: Text(l10n.feedLoadError(snapshot.error.toString())),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
           final posts = snapshot.data!;
-          if (posts.isEmpty) return const Center(child: Text('Aún no hay posts. ¡Sé el primero en publicar!'));
-          return RefreshIndicator(onRefresh: _recargar, child: ListView.builder(
-            itemCount: posts.length,
-            itemBuilder: (context, i) => PostCard.desdeMapa(posts[i],
-              onAutorTap: () => abrirPerfil(context, posts[i]['usuario'])),
-          ));
+          if (posts.isEmpty) {
+            return Center(child: Text(l10n.emptyHomeFeed));
+          }
+          return RefreshIndicator(
+            onRefresh: _recargar,
+            child: ListView.builder(
+              itemCount: posts.length,
+              itemBuilder: (context, i) => PostCard.desdeMapa(
+                posts[i],
+                onAutorTap: () => abrirPerfil(context, posts[i]['usuario']),
+              ),
+            ),
+          );
         },
       ),
       floatingActionButton: BotonCrearPost(onCreated: _recargar),
@@ -55,8 +73,10 @@ class BotonCrearPost extends StatelessWidget {
   Widget build(BuildContext context) {
     return FloatingActionButton(
       onPressed: () async {
-        final created = await Navigator.push<bool>(context,
-          MaterialPageRoute(builder: (_) => const CreatePost()));
+        final created = await Navigator.push<bool>(
+          context,
+          MaterialPageRoute(builder: (_) => const CreatePost()),
+        );
         if (created == true) await onCreated?.call();
       },
       tooltip: AppLocalizations.of(context)!.crearPost,

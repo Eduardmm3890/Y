@@ -106,4 +106,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verPerfil => 'View profile';
+
+  @override
+  String get followersTitle => 'Followers';
+
+  @override
+  String get followingTitle => 'Following';
+
+  @override
+  String get likesTitle => 'Likes';
+
+  @override
+  String get listLoadError => 'Could not load the list.';
+
+  @override
+  String get emptyList => 'This list is empty.';
+
+  @override
+  String get createPostTitle => 'Create post';
+
+  @override
+  String get publish => 'Publish';
+
+  @override
+  String get postComposerHint => 'What\'s happening?';
+
+  @override
+  String get addMediaHint => 'Add images, GIFs, or videos.';
+
+  @override
+  String get removeFile => 'Remove file';
+
+  @override
+  String get addMedia => 'Add images, GIFs, or videos';
+
+  @override
+  String pickFilesError(Object error) {
+    return 'Could not select files. $error';
+  }
+
+  @override
+  String publishError(Object error) {
+    return 'Could not publish. $error';
+  }
+
+  @override
+  String get repliesTitle => 'Replies';
+
+  @override
+  String get repliesLoadError => 'Could not load replies.';
+
+  @override
+  String get emptyReplies => 'There are no replies yet.';
+
+  @override
+  String get replyHint => 'Write a reply';
+
+  @override
+  String replyError(Object error) {
+    return 'Could not reply. $error';
+  }
+
+  @override
+  String updateLikeError(Object error) {
+    return 'Could not update the like. $error';
+  }
+
+  @override
+  String feedLoadError(Object error) {
+    return 'Could not load the feed. $error';
+  }
+
+  @override
+  String get emptyHomeFeed => 'No posts yet. Be the first to publish!';
+
+  @override
+  String get emptyFollowingFeed =>
+      'There are no posts from accounts you follow yet.';
+
+  @override
+  String get privateLists =>
+      'This account\'s follower and following lists are private.';
+
+  @override
+  String followUpdateError(Object error) {
+    return 'Could not update the follow. $error';
+  }
+
+  @override
+  String get privatePostsMessage =>
+      'This account is private. Follow this user to see their posts.';
+
+  @override
+  String get privateLikesMessage => 'This account\'s likes are private.';
+
+  @override
+  String get emptyUserPosts => 'This user has not posted yet.';
+
+  @override
+  String get emptyUserLikes => 'This user has not liked any posts yet.';
+
+  @override
+  String get viewReplies => 'View replies';
+
+  @override
+  String get unlike => 'Unlike';
+
+  @override
+  String get like => 'Like';
+
+  @override
+  String get previousFile => 'Previous file';
+
+  @override
+  String get nextFile => 'Next file';
+
+  @override
+  String get userFallback => 'user';
+
+  @override
+  String fileCounter(int current, int total) {
+    return '$current/$total';
+  }
 }

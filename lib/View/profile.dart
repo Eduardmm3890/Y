@@ -4,6 +4,8 @@ import 'package:y/l10n/app_localizations.dart';
 import 'package:y/View/post_card.dart';
 import 'package:y/View/y_colors.dart';
 import 'package:y/View/home.dart' show abrirPerfil;
+import 'package:y/View/user_list.dart';
+import 'package:y/Model/db.dart';
 
 /// Vista Perfil (issue #23) con las pestañas Posts (#24) y Likes (#25).
 /// Se abre al tocar el autor de un post (usuario = su username)
@@ -25,6 +27,9 @@ class _Profile extends State<Profile> {
       : _controller.perfil(widget.usuario!);
   late final Future<List<Map<String, dynamic>>> _posts = _perfil.then(
     (perfil) => _controller.cargarPosts(userId: perfil['userId'] as String),
+  );
+  late final Future<List<Map<String, dynamic>>> _likes = _perfil.then(
+    (perfil) => _controller.postsConLike(perfil['userId'] as String),
   );
 
   @override
@@ -62,6 +67,10 @@ class _Profile extends State<Profile> {
 
   Widget _contenido(BuildContext context, Map<String, dynamic> perfil) {
     final l10n = AppLocalizations.of(context)!;
+    final privateLocked =
+        perfil['private'] == true &&
+        perfil['propio'] != true &&
+        perfil['isFollowing'] != true;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -73,21 +82,42 @@ class _Profile extends State<Profile> {
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(perfil['nombre'], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              Text(
+                perfil['nombre'],
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               Text(
                 l10n.cantidadPosts(perfil['posts']),
-                style: TextStyle(fontSize: 13, color: YColors.secundario(context)),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: YColors.secundario(context),
+                ),
               ),
             ],
           ),
         ),
         body: NestedScrollView(
           headerSliverBuilder: (context, _) => [
-            SliverToBoxAdapter(child: _Cabecera(perfil: perfil)),
+            SliverToBoxAdapter(
+              child: _Cabecera(
+                perfil: perfil,
+                onFollowChanged: () async {
+                  final count = await DB().countFollowers(
+                    perfil['userId'] as String,
+                  );
+                  if (mounted) setState(() => perfil['seguidores'] = count);
+                },
+              ),
+            ),
             SliverToBoxAdapter(
               child: Container(
                 decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: YColors.divisor(context))),
+                  border: Border(
+                    bottom: BorderSide(color: YColors.divisor(context)),
+                  ),
                 ),
                 child: TabBar(
                   labelColor: YColors.azul,
@@ -95,22 +125,35 @@ class _Profile extends State<Profile> {
                   indicatorColor: YColors.azul,
                   indicatorSize: TabBarIndicatorSize.label,
                   dividerColor: Colors.transparent,
-                  labelStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-                  tabs: [Tab(text: l10n.posts), Tab(text: l10n.likes)],
+                  labelStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  tabs: [
+                    Tab(text: l10n.posts),
+                    Tab(text: l10n.likes),
+                  ],
                 ),
               ),
             ),
           ],
-          body: FutureBuilder<List<Map<String, dynamic>>>(
-            future: _posts,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) return Center(child: Text(l10n.errorDesconocido));
-              if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-              return TabBarView(children: [
-                _ListaPosts(posts: snapshot.data!, usuario: perfil['usuario']),
-                const Center(child: Text('Aún no hay likes.')),
-              ]);
-            },
+          body: TabBarView(
+            children: [
+              _PostsFuture(
+                future: _posts,
+                emptyMessage: privateLocked
+                    ? l10n.privatePostsMessage
+                    : l10n.emptyUserPosts,
+                errorMessage: l10n.errorDesconocido,
+              ),
+              _PostsFuture(
+                future: _likes,
+                emptyMessage: privateLocked
+                    ? l10n.privateLikesMessage
+                    : l10n.emptyUserLikes,
+                errorMessage: l10n.errorDesconocido,
+              ),
+            ],
           ),
         ),
       ),
@@ -121,8 +164,9 @@ class _Profile extends State<Profile> {
 /// Banner, foto, botón Seguir y datos del usuario.
 class _Cabecera extends StatelessWidget {
   final Map<String, dynamic> perfil;
+  final Future<void> Function()? onFollowChanged;
 
-  const _Cabecera({required this.perfil});
+  const _Cabecera({required this.perfil, this.onFollowChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +187,11 @@ class _Cabecera extends StatelessWidget {
                   height: 140,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [color.withValues(alpha: 0.45), color, Color.lerp(color, Colors.black, 0.25)!],
+                      colors: [
+                        color.withValues(alpha: 0.45),
+                        color,
+                        Color.lerp(color, Colors.black, 0.25)!,
+                      ],
                     ),
                     image: perfil['bannerUrl'] == null
                         ? null
@@ -158,20 +206,17 @@ class _Cabecera extends StatelessWidget {
                   height: 56,
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: perfil['propio'] == true ? null : Padding(
-                      padding: const EdgeInsets.only(right: 16),
-                      child: ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: YColors.azul,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                        ),
-                        child: Text(l10n.seguir),
-                      ),
-                    ),
+                    child: perfil['propio'] == true
+                        ? null
+                        : Padding(
+                            padding: const EdgeInsets.only(right: 16),
+                            child: _FollowButton(
+                              userId: perfil['userId'] as String,
+                              following:
+                                  perfil['isFollowing'] as bool? ?? false,
+                              onChanged: onFollowChanged,
+                            ),
+                          ),
                   ),
                 ),
               ],
@@ -182,8 +227,16 @@ class _Cabecera extends StatelessWidget {
               top: 96,
               child: Container(
                 padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: YColors.fondo(context), shape: BoxShape.circle),
-                child: Avatar(nombre: perfil['nombre'], color: color, radio: 40, imagenUrl: perfil['imagenUrl']),
+                decoration: BoxDecoration(
+                  color: YColors.fondo(context),
+                  shape: BoxShape.circle,
+                ),
+                child: Avatar(
+                  nombre: perfil['nombre'],
+                  color: color,
+                  radio: 40,
+                  imagenUrl: perfil['imagenUrl'],
+                ),
               ),
             ),
           ],
@@ -195,27 +248,69 @@ class _Cabecera extends StatelessWidget {
             children: [
               Text(
                 perfil['nombre'],
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: YColors.texto(context)),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: YColors.texto(context),
+                ),
               ),
-              Text('@${perfil['usuario']}', style: TextStyle(fontSize: 15, color: secundario)),
+              Text(
+                '@${perfil['usuario']}',
+                style: TextStyle(fontSize: 15, color: secundario),
+              ),
               const SizedBox(height: 12),
-              Text(perfil['bio'], style: TextStyle(fontSize: 15, color: YColors.texto(context))),
+              Text(
+                perfil['bio'],
+                style: TextStyle(fontSize: 15, color: YColors.texto(context)),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.calendar_month_outlined, size: 16, color: secundario),
+                  Icon(
+                    Icons.calendar_month_outlined,
+                    size: 16,
+                    color: secundario,
+                  ),
                   const SizedBox(width: 6),
-                  Text(l10n.seUnio(perfil['registro']), style: TextStyle(fontSize: 15, color: secundario)),
+                  Text(
+                    l10n.seUnio(perfil['registro']),
+                    style: TextStyle(fontSize: 15, color: secundario),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  _Contador(numero: perfil['siguiendo'], etiqueta: l10n.siguiendo),
-                  const SizedBox(width: 20),
-                  _Contador(numero: perfil['seguidores'], etiqueta: l10n.seguidores),
-                ],
-              ),
+              if (perfil['private'] == true &&
+                  perfil['propio'] != true &&
+                  perfil['isFollowing'] != true)
+                Text(l10n.privateLists)
+              else
+                Row(
+                  children: [
+                    _Contador(
+                      numero: perfil['siguiendo'],
+                      etiqueta: l10n.siguiendo,
+                      onTap: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              UserListPage.following(userId: perfil['userId']),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    _Contador(
+                      numero: perfil['seguidores'],
+                      etiqueta: l10n.seguidores,
+                      onTap: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              UserListPage.followers(userId: perfil['userId']),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -227,40 +322,134 @@ class _Cabecera extends StatelessWidget {
 class _Contador extends StatelessWidget {
   final int numero;
   final String etiqueta;
+  final VoidCallback? onTap;
 
-  const _Contador({required this.numero, required this.etiqueta});
+  const _Contador({required this.numero, required this.etiqueta, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
-      TextSpan(children: [
+    return InkWell(
+      onTap: onTap,
+      child: Text.rich(
         TextSpan(
-          text: '$numero ',
-          style: TextStyle(fontWeight: FontWeight.bold, color: YColors.texto(context)),
+          children: [
+            TextSpan(
+              text: '$numero ',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: YColors.texto(context),
+              ),
+            ),
+            TextSpan(
+              text: etiqueta,
+              style: TextStyle(color: YColors.secundario(context)),
+            ),
+          ],
         ),
-        TextSpan(text: etiqueta, style: TextStyle(color: YColors.secundario(context))),
-      ]),
-      style: const TextStyle(fontSize: 15),
+        style: const TextStyle(fontSize: 15),
+      ),
     );
   }
 }
 
+class _FollowButton extends StatefulWidget {
+  final String userId;
+  final bool following;
+  final Future<void> Function()? onChanged;
+
+  const _FollowButton({
+    required this.userId,
+    required this.following,
+    this.onChanged,
+  });
+
+  @override
+  State<_FollowButton> createState() => _FollowButtonState();
+}
+
+class _FollowButtonState extends State<_FollowButton> {
+  late bool _following = widget.following;
+  bool _busy = false;
+
+  Future<void> _toggle() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      _following = await DB().toggleFollow(widget.userId);
+      if (mounted) setState(() {});
+      await widget.onChanged?.call();
+    } catch (error) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.followUpdateError(error.toString()))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ElevatedButton(
+      onPressed: _busy ? null : _toggle,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _following ? YColors.fondo(context) : YColors.azul,
+        foregroundColor: _following ? YColors.texto(context) : Colors.white,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+      ),
+      child: Text(_following ? l10n.siguiendo : l10n.seguir),
+    );
+  }
+}
+
+class _PostsFuture extends StatelessWidget {
+  final Future<List<Map<String, dynamic>>> future;
+  final String emptyMessage;
+  final String errorMessage;
+
+  const _PostsFuture({
+    required this.future,
+    required this.emptyMessage,
+    required this.errorMessage,
+  });
+
+  @override
+  Widget build(BuildContext context) =>
+      FutureBuilder<List<Map<String, dynamic>>>(
+        future: future,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) return Center(child: Text(errorMessage));
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.data!.isEmpty) return Center(child: Text(emptyMessage));
+          return _ListaPosts(posts: snapshot.data!);
+        },
+      );
+}
+
 class _ListaPosts extends StatelessWidget {
   final List<Map<String, dynamic>> posts;
-  final String? usuario;
 
-  const _ListaPosts({required this.posts, this.usuario});
+  const _ListaPosts({required this.posts});
 
   @override
   Widget build(BuildContext context) {
     if (posts.isEmpty) {
-      return const Center(child: Text('Este usuario todavía no ha publicado.'));
+      return const SizedBox.shrink();
     }
     return ListView.builder(
       padding: EdgeInsets.zero,
       itemCount: posts.length,
-      itemBuilder: (context, i) => PostCard.desdeMapa(posts[i],
-        onAutorTap: () => abrirPerfil(context, usuario ?? posts[i]['usuario'])),
+      itemBuilder: (context, i) => PostCard.desdeMapa(
+        posts[i],
+        onAutorTap: () => abrirPerfil(context, posts[i]['usuario'] as String),
+      ),
     );
   }
 }

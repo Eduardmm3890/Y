@@ -16,18 +16,42 @@ class FeedController {
     String? usuario,
     String? userId,
     List<String>? userIds,
+    List<String>? postIds,
+    String? parentPostId,
+    bool publicOnly = false,
   }) async {
-    final filters = [usuario, userId, userIds].where((value) => value != null).length;
+    final filters = [
+      usuario,
+      userId,
+      userIds,
+      postIds,
+      parentPostId,
+    ].where((value) => value != null).length;
     if (filters > 1) {
       throw ArgumentError('Indica solo un filtro de usuario.');
     }
-    final resolvedUserId = userId ??
+    final resolvedUserId =
+        userId ??
         (usuario == null ? null : await _db.userIdForUsername(usuario));
     if (usuario != null && resolvedUserId == null) return [];
     if (userIds != null && userIds.isEmpty) return [];
-    final rows = await _db.fetchPosts(
+    if (postIds != null && postIds.isEmpty) return [];
+    var rows = await _db.fetchPosts(
       userId: resolvedUserId,
       userIds: userIds,
+      postIds: postIds,
+      parentPostId: parentPostId,
+    );
+    if (publicOnly && rows.isNotEmpty) {
+      final privateUserIds = await _db.privateProfileUserIds(
+        rows.map((row) => row['user_id'] as String).toSet().toList(),
+      );
+      rows = rows
+          .where((row) => !privateUserIds.contains(row['user_id']))
+          .toList();
+    }
+    final commentCounts = await _db.countComments(
+      rows.map((row) => row['post_id'] as String).toList(),
     );
     final posts = <Map<String, dynamic>>[];
     for (final row in rows) {
@@ -35,10 +59,13 @@ class FeedController {
       final username = author['username'] as String? ?? 'usuario';
       final authorProfile = await _db.findProfile(row['user_id'] as String);
       final authorImage = await _urlDe(authorProfile?.profileImage);
-      final files = (row['files'] as List<dynamic>? ?? [])
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList()
-        ..sort((a, b) => (a['position'] as int).compareTo(b['position'] as int));
+      final files =
+          (row['files'] as List<dynamic>? ?? [])
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList()
+            ..sort(
+              (a, b) => (a['position'] as int).compareTo(b['position'] as int),
+            );
       final medias = <Map<String, String>>[];
       for (final file in files) {
         final media = file['media'] as Map<String, dynamic>?;
@@ -54,8 +81,12 @@ class FeedController {
         });
       }
       final date = DateTime.parse(row['date_publication'] as String).toLocal();
+      final postLikes = (row['likes'] as List<dynamic>? ?? [])
+          .map((like) => Map<String, dynamic>.from(like as Map))
+          .toList();
+      final postId = row['post_id'] as String;
       posts.add({
-        'postId': row['post_id'],
+        'postId': postId,
         'userId': row['user_id'],
         'usuario': username,
         'nombre': username,
@@ -66,13 +97,22 @@ class FeedController {
         'imagen': medias.isEmpty ? null : medias.first['url'],
         'medias': medias,
         'respuestaA': null,
-        'comentarios': 0,
-        'likes': 0,
-        'like': false,
+        'comentarios': commentCounts[postId] ?? 0,
+        'likes': postLikes.length,
+        'like': postLikes.any((like) => like['user_id'] == _db.currentUserId),
       });
     }
     return posts;
   }
+
+  Future<List<Map<String, dynamic>>> postsConLike(String userId) async {
+    final postIds = await _db.likedPostIds(userId);
+    if (postIds.isEmpty) return [];
+    return cargarPosts(postIds: postIds);
+  }
+
+  Future<List<Map<String, dynamic>>> comentariosDe(String postId) =>
+      cargarPosts(parentPostId: postId);
 
   String _mediaType(String fileName) {
     final extension = fileName.split('.').last.toLowerCase();
@@ -105,10 +145,17 @@ class FeedController {
     return _perfilPorId(id, user.username, propio: true);
   }
 
-  Future<Map<String, dynamic>> _perfilPorId(String id, String username, {required bool propio}) async {
+  Future<Map<String, dynamic>> _perfilPorId(
+    String id,
+    String username, {
+    required bool propio,
+  }) async {
     final user = await _db.findUser(id);
     final profile = await _db.findProfile(id);
     final postCount = await _db.countPosts(id);
+    final followingCount = await _db.countFollowing(id);
+    final followerCount = await _db.countFollowers(id);
+    final isFollowing = await _db.isFollowing(id);
     final imageUrl = await _urlDe(profile?.profileImage);
     final bannerUrl = await _urlDe(profile?.profileBanner);
     return {
@@ -117,10 +164,14 @@ class FeedController {
       'userId': id,
       'color': Colors.blue,
       'bio': '',
-      'siguiendo': 0,
-      'seguidores': 0,
+      'siguiendo': followingCount,
+      'seguidores': followerCount,
+      'isFollowing': isFollowing,
+      'private': profile?.isPrivate ?? false,
       'posts': postCount,
-      'registro': propio ? (_db.currentUserCreatedAt ?? DateTime.now()) : DateTime.now(),
+      'registro': propio
+          ? (_db.currentUserCreatedAt ?? DateTime.now())
+          : DateTime.now(),
       'imagenUrl': imageUrl,
       'bannerUrl': bannerUrl,
       'propio': propio,

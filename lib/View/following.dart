@@ -3,6 +3,7 @@ import 'package:y/Controller/feed_controller.dart';
 import 'package:y/View/home.dart';
 import 'package:y/View/post_card.dart';
 import 'package:y/View/y_colors.dart';
+import 'package:y/l10n/app_localizations.dart';
 
 /// Feed Siguiendo (issue #20): posts de las personas que sigues,
 /// del más reciente al más antiguo.
@@ -23,20 +24,20 @@ class _Following extends State<Following> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: YColors.fondo(context),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _posts,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('No se pudo cargar el feed.'));
+            return Center(child: Text(l10n.errorDesconocido));
           }
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snapshot.hasData)
+            return const Center(child: CircularProgressIndicator());
           final posts = snapshot.data!;
           if (posts.isEmpty) {
-            return const Center(
-              child: Text('Aún no hay publicaciones de las cuentas que sigues.'),
-            );
+            return Center(child: Text(l10n.emptyFollowingFeed));
           }
           return RefreshIndicator(
             onRefresh: _recargar,

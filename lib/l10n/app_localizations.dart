@@ -100,171 +100,381 @@ abstract class AppLocalizations {
 
   /// No description provided for @inicio.
   ///
-  /// In es, this message translates to:
-  /// **'Inicio'**
+  /// In en, this message translates to:
+  /// **'Home'**
   String get inicio;
 
   /// No description provided for @siguiendo.
   ///
-  /// In es, this message translates to:
-  /// **'Siguiendo'**
+  /// In en, this message translates to:
+  /// **'Following'**
   String get siguiendo;
 
   /// No description provided for @crearPost.
   ///
-  /// In es, this message translates to:
-  /// **'Crear post'**
+  /// In en, this message translates to:
+  /// **'Create post'**
   String get crearPost;
 
   /// No description provided for @enRespuestaA.
   ///
-  /// In es, this message translates to:
-  /// **'En respuesta a'**
+  /// In en, this message translates to:
+  /// **'Replying to'**
   String get enRespuestaA;
 
   /// No description provided for @posts.
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Posts'**
   String get posts;
 
   /// No description provided for @likes.
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Likes'**
   String get likes;
 
   /// No description provided for @seguir.
   ///
-  /// In es, this message translates to:
-  /// **'Seguir'**
+  /// In en, this message translates to:
+  /// **'Follow'**
   String get seguir;
 
   /// No description provided for @seguidores.
   ///
-  /// In es, this message translates to:
-  /// **'Seguidores'**
+  /// In en, this message translates to:
+  /// **'Followers'**
   String get seguidores;
 
   /// No description provided for @seUnio.
   ///
-  /// In es, this message translates to:
-  /// **'Se unió en {fecha}'**
+  /// In en, this message translates to:
+  /// **'Joined {fecha}'**
   String seUnio(DateTime fecha);
 
   /// No description provided for @cantidadPosts.
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'{cantidad, plural, =1{1 post} other{{cantidad} posts}}'**
   String cantidadPosts(int cantidad);
 
   /// No description provided for @crearCuenta.
   ///
-  /// In es, this message translates to:
-  /// **'Crear una cuenta'**
+  /// In en, this message translates to:
+  /// **'Create an account'**
   String get crearCuenta;
 
   /// No description provided for @nombreUsuario.
   ///
-  /// In es, this message translates to:
-  /// **'Nombre de usuario'**
+  /// In en, this message translates to:
+  /// **'Username'**
   String get nombreUsuario;
 
   /// No description provided for @correoElectronico.
   ///
-  /// In es, this message translates to:
-  /// **'Correo electrónico'**
+  /// In en, this message translates to:
+  /// **'Email'**
   String get correoElectronico;
 
   /// No description provided for @ayudaContrasena.
   ///
-  /// In es, this message translates to:
-  /// **'Asegúrate de que tenga 8 caracteres o más.'**
+  /// In en, this message translates to:
+  /// **'Make sure it has 8 characters or more.'**
   String get ayudaContrasena;
 
   /// No description provided for @contrasena.
   ///
-  /// In es, this message translates to:
-  /// **'Contraseña'**
+  /// In en, this message translates to:
+  /// **'Password'**
   String get contrasena;
 
   /// No description provided for @registrarse.
   ///
-  /// In es, this message translates to:
-  /// **'Registrarse'**
+  /// In en, this message translates to:
+  /// **'Sign up'**
   String get registrarse;
 
   /// No description provided for @iniciaSesion.
   ///
-  /// In es, this message translates to:
-  /// **'Inicia sesión'**
+  /// In en, this message translates to:
+  /// **'Sign in'**
   String get iniciaSesion;
 
   /// No description provided for @iniciarSesion.
   ///
-  /// In es, this message translates to:
-  /// **'Iniciar sesión'**
+  /// In en, this message translates to:
+  /// **'Sign in'**
   String get iniciarSesion;
 
   /// No description provided for @registrate.
   ///
-  /// In es, this message translates to:
-  /// **'Regístrate'**
+  /// In en, this message translates to:
+  /// **'Sign up'**
   String get registrate;
 
   /// No description provided for @errorCamposVacios.
   ///
-  /// In es, this message translates to:
-  /// **'Completa todos los campos.'**
+  /// In en, this message translates to:
+  /// **'Fill in all the fields.'**
   String get errorCamposVacios;
 
   /// No description provided for @errorCorreoInvalido.
   ///
-  /// In es, this message translates to:
-  /// **'Escribe un correo electrónico válido.'**
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
   String get errorCorreoInvalido;
 
   /// No description provided for @errorContrasenaCorta.
   ///
-  /// In es, this message translates to:
-  /// **'La contraseña debe tener 8 caracteres o más.'**
+  /// In en, this message translates to:
+  /// **'The password must have 8 characters or more.'**
   String get errorContrasenaCorta;
 
   /// No description provided for @errorUsuarioEnUso.
   ///
-  /// In es, this message translates to:
-  /// **'Ese nombre de usuario ya está en uso.'**
+  /// In en, this message translates to:
+  /// **'That username is already taken.'**
   String get errorUsuarioEnUso;
 
   /// No description provided for @errorCorreoEnUso.
   ///
-  /// In es, this message translates to:
-  /// **'Ya existe una cuenta con ese correo.'**
+  /// In en, this message translates to:
+  /// **'An account with that email already exists.'**
   String get errorCorreoEnUso;
 
   /// No description provided for @errorCredenciales.
   ///
-  /// In es, this message translates to:
-  /// **'Correo o contraseña incorrectos.'**
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
   String get errorCredenciales;
 
   /// No description provided for @errorDesconocido.
   ///
-  /// In es, this message translates to:
-  /// **'Ocurrió un error. Inténtalo de nuevo.'**
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
   String get errorDesconocido;
 
   /// No description provided for @cerrarSesion.
   ///
-  /// In es, this message translates to:
-  /// **'Cerrar sesión'**
+  /// In en, this message translates to:
+  /// **'Log out'**
   String get cerrarSesion;
 
   /// No description provided for @verPerfil.
   ///
-  /// In es, this message translates to:
-  /// **'Ver perfil'**
+  /// In en, this message translates to:
+  /// **'View profile'**
   String get verPerfil;
+
+  /// No description provided for @followersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get followersTitle;
+
+  /// No description provided for @followingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get followingTitle;
+
+  /// No description provided for @likesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get likesTitle;
+
+  /// No description provided for @listLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the list.'**
+  String get listLoadError;
+
+  /// No description provided for @emptyList.
+  ///
+  /// In en, this message translates to:
+  /// **'This list is empty.'**
+  String get emptyList;
+
+  /// No description provided for @createPostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create post'**
+  String get createPostTitle;
+
+  /// No description provided for @publish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get publish;
+
+  /// No description provided for @postComposerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s happening?'**
+  String get postComposerHint;
+
+  /// No description provided for @addMediaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add images, GIFs, or videos.'**
+  String get addMediaHint;
+
+  /// No description provided for @removeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file'**
+  String get removeFile;
+
+  /// No description provided for @addMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Add images, GIFs, or videos'**
+  String get addMedia;
+
+  /// No description provided for @pickFilesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not select files. {error}'**
+  String pickFilesError(Object error);
+
+  /// No description provided for @publishError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not publish. {error}'**
+  String publishError(Object error);
+
+  /// No description provided for @repliesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies'**
+  String get repliesTitle;
+
+  /// No description provided for @repliesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load replies.'**
+  String get repliesLoadError;
+
+  /// No description provided for @emptyReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no replies yet.'**
+  String get emptyReplies;
+
+  /// No description provided for @replyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply'**
+  String get replyHint;
+
+  /// No description provided for @replyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reply. {error}'**
+  String replyError(Object error);
+
+  /// No description provided for @updateLikeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the like. {error}'**
+  String updateLikeError(Object error);
+
+  /// No description provided for @feedLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the feed. {error}'**
+  String feedLoadError(Object error);
+
+  /// No description provided for @emptyHomeFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet. Be the first to publish!'**
+  String get emptyHomeFeed;
+
+  /// No description provided for @emptyFollowingFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no posts from accounts you follow yet.'**
+  String get emptyFollowingFeed;
+
+  /// No description provided for @privateLists.
+  ///
+  /// In en, this message translates to:
+  /// **'This account\'s follower and following lists are private.'**
+  String get privateLists;
+
+  /// No description provided for @followUpdateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the follow. {error}'**
+  String followUpdateError(Object error);
+
+  /// No description provided for @privatePostsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is private. Follow this user to see their posts.'**
+  String get privatePostsMessage;
+
+  /// No description provided for @privateLikesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This account\'s likes are private.'**
+  String get privateLikesMessage;
+
+  /// No description provided for @emptyUserPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'This user has not posted yet.'**
+  String get emptyUserPosts;
+
+  /// No description provided for @emptyUserLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'This user has not liked any posts yet.'**
+  String get emptyUserLikes;
+
+  /// No description provided for @viewReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'View replies'**
+  String get viewReplies;
+
+  /// No description provided for @unlike.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlike'**
+  String get unlike;
+
+  /// No description provided for @like.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get like;
+
+  /// No description provided for @previousFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous file'**
+  String get previousFile;
+
+  /// No description provided for @nextFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Next file'**
+  String get nextFile;
+
+  /// No description provided for @userFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'user'**
+  String get userFallback;
+
+  /// No description provided for @fileCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'{current}/{total}'**
+  String fileCounter(int current, int total);
 }
 
 class _AppLocalizationsDelegate
