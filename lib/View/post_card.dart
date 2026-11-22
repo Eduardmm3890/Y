@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:y/l10n/app_localizations.dart';
 import 'package:y/View/y_colors.dart';
+import 'package:video_player/video_player.dart';
 
 /// Tarjeta de post (issue #10). La usan Inicio, Siguiendo y Perfil.
 /// Recibe los datos ya listos para mostrar; todavía no tiene funcionalidad.
@@ -16,6 +17,8 @@ class PostCard extends StatelessWidget {
   final int likes;
   final bool like;
   final VoidCallback? onAutorTap;
+  final String? imagenUrlAutor;
+  final List<Map<String, String>> medios;
 
   const PostCard({
     super.key,
@@ -30,6 +33,8 @@ class PostCard extends StatelessWidget {
     required this.likes,
     required this.like,
     this.onAutorTap,
+    this.imagenUrlAutor,
+    this.medios = const [],
   });
 
   /// Crea la tarjeta desde un post que ya trae los datos del autor
@@ -47,6 +52,10 @@ class PostCard extends StatelessWidget {
       likes: p['likes'],
       like: p['like'],
       onAutorTap: onAutorTap,
+      imagenUrlAutor: p['imagenUrlAutor'],
+      medios: (p['medias'] as List<dynamic>? ?? [])
+          .map((media) => Map<String, String>.from(media as Map))
+          .toList(),
     );
   }
 
@@ -65,7 +74,7 @@ class PostCard extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: onAutorTap,
-            child: Avatar(nombre: nombre, color: colorAvatar, radio: 20),
+            child: Avatar(nombre: nombre, color: colorAvatar, radio: 20, imagenUrl: imagenUrlAutor),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -116,7 +125,20 @@ class PostCard extends StatelessWidget {
                     style: TextStyle(fontSize: 15, height: 1.33, color: YColors.texto(context)),
                   ),
                 ),
-                if (imagen != null) ImagenPost(tipo: imagen!),
+                if (medios.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: _PostMediaCarousel(medios: medios),
+                  )
+                else if (imagen != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 320,
+                      child: Image.network(imagen!, fit: BoxFit.contain),
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 // Acciones: comentarios y likes
                 Row(
@@ -146,6 +168,209 @@ class PostCard extends StatelessWidget {
   }
 }
 
+class _PostMediaCarousel extends StatefulWidget {
+  final List<Map<String, String>> medios;
+
+  const _PostMediaCarousel({required this.medios});
+
+  @override
+  State<_PostMediaCarousel> createState() => _PostMediaCarouselState();
+}
+
+class _PostMediaCarouselState extends State<_PostMediaCarousel> {
+  late final PageController _pageController = PageController();
+  var _paginaActual = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: SizedBox(
+        height: 320,
+        child: Stack(
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: widget.medios.length,
+              onPageChanged: (index) => setState(() => _paginaActual = index),
+              itemBuilder: (context, index) {
+                final media = widget.medios[index];
+                if (media['type'] == 'video') {
+                  return ColoredBox(
+                    color: Colors.black12,
+                    child: Center(child: _VideoPost(url: media['url']!)),
+                  );
+                }
+                return ColoredBox(
+                  color: Colors.black12,
+                  child: Image.network(
+                    media['url']!,
+                    width: double.infinity,
+                    height: 320,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                );
+              },
+            ),
+            if (widget.medios.length > 1)
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: _FlechaCarrusel(
+                    icon: Icons.chevron_left,
+                    tooltip: 'Archivo anterior',
+                    onPressed: _paginaActual == 0
+                        ? null
+                        : () => _pageController.previousPage(
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeOut,
+                            ),
+                  ),
+                ),
+              ),
+            if (widget.medios.length > 1)
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _FlechaCarrusel(
+                    icon: Icons.chevron_right,
+                    tooltip: 'Archivo siguiente',
+                    onPressed: _paginaActual == widget.medios.length - 1
+                        ? null
+                        : () => _pageController.nextPage(
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeOut,
+                            ),
+                  ),
+                ),
+              ),
+            if (widget.medios.length > 1)
+              Positioned(
+                right: 12,
+                bottom: 12,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    child: Text(
+                      '${_paginaActual + 1}/${widget.medios.length}',
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FlechaCarrusel extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  const _FlechaCarrusel({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Material(
+        color: Colors.black45,
+        shape: const CircleBorder(),
+        child: IconButton(
+          onPressed: onPressed,
+          tooltip: tooltip,
+          color: Colors.white,
+          disabledColor: Colors.white38,
+          icon: Icon(icon),
+        ),
+      ),
+    );
+  }
+}
+
+class _VideoPost extends StatefulWidget {
+  final String url;
+
+  const _VideoPost({required this.url});
+
+  @override
+  State<_VideoPost> createState() => _VideoPostState();
+}
+
+class _VideoPostState extends State<_VideoPost> {
+  late final VideoPlayerController _controller;
+  var _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    _controller.initialize().then((_) {
+      if (mounted) setState(() {});
+    }).catchError((_) {
+      if (mounted) setState(() => _failed = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_failed) {
+      return const Center(child: Icon(Icons.broken_image_outlined));
+    }
+    if (!_controller.value.isInitialized) {
+      return const SizedBox(
+        height: 180,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: AspectRatio(
+        aspectRatio: _controller.value.aspectRatio,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            VideoPlayer(_controller),
+            IconButton.filledTonal(
+              onPressed: () => setState(() {
+                _controller.value.isPlaying ? _controller.pause() : _controller.play();
+              }),
+              icon: Icon(
+                _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                size: 32,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Foto de perfil, o las iniciales del nombre si no hay foto.
 class Avatar extends StatelessWidget {
   final String nombre;
@@ -164,7 +389,8 @@ class Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iniciales = nombre.split(' ').take(2).map((p) => p[0]).join();
+    final partes = nombre.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final iniciales = partes.take(2).map((p) => p[0]).join();
     return CircleAvatar(
       radius: radio,
       backgroundColor: color,

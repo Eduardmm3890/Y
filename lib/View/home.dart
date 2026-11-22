@@ -4,6 +4,7 @@ import 'package:y/l10n/app_localizations.dart';
 import 'package:y/View/post_card.dart';
 import 'package:y/View/profile.dart';
 import 'package:y/View/y_colors.dart';
+import 'package:y/View/create_post.dart';
 
 /// Feed Inicio (issue #21): posts recomendados.
 class Home extends StatefulWidget {
@@ -16,32 +17,48 @@ class Home extends StatefulWidget {
 class _Home extends State<Home> {
   final FeedController _controller = FeedController();
 
+  late Future<List<Map<String, dynamic>>> _posts = _controller.cargarPosts();
+
+  Future<void> _recargar() async {
+    if (mounted) setState(() => _posts = _controller.cargarPosts());
+  }
+
   @override
   Widget build(BuildContext context) {
-    final posts = _controller.postsInicio();
-
     return Scaffold(
       backgroundColor: YColors.fondo(context),
-      body: ListView.builder(
-        itemCount: posts.length,
-        itemBuilder: (context, i) => PostCard.desdeMapa(
-          posts[i],
-          onAutorTap: () => abrirPerfil(context, posts[i]['usuario']),
-        ),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _posts,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) return Center(child: Text('No se pudo cargar el feed: ${snapshot.error}'));
+          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+          final posts = snapshot.data!;
+          if (posts.isEmpty) return const Center(child: Text('Aún no hay posts. ¡Sé el primero en publicar!'));
+          return RefreshIndicator(onRefresh: _recargar, child: ListView.builder(
+            itemCount: posts.length,
+            itemBuilder: (context, i) => PostCard.desdeMapa(posts[i],
+              onAutorTap: () => abrirPerfil(context, posts[i]['usuario'])),
+          ));
+        },
       ),
-      floatingActionButton: const BotonCrearPost(),
+      floatingActionButton: BotonCrearPost(onCreated: _recargar),
     );
   }
 }
 
 /// Botón + para crear un post (la pantalla Crear post es el issue #8).
 class BotonCrearPost extends StatelessWidget {
-  const BotonCrearPost({super.key});
+  final Future<void> Function()? onCreated;
+  const BotonCrearPost({super.key, this.onCreated});
 
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
-      onPressed: () {},
+      onPressed: () async {
+        final created = await Navigator.push<bool>(context,
+          MaterialPageRoute(builder: (_) => const CreatePost()));
+        if (created == true) await onCreated?.call();
+      },
       tooltip: AppLocalizations.of(context)!.crearPost,
       backgroundColor: YColors.azul,
       foregroundColor: Colors.white,

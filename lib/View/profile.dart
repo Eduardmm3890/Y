@@ -3,6 +3,7 @@ import 'package:y/Controller/feed_controller.dart';
 import 'package:y/l10n/app_localizations.dart';
 import 'package:y/View/post_card.dart';
 import 'package:y/View/y_colors.dart';
+import 'package:y/View/home.dart' show abrirPerfil;
 
 /// Vista Perfil (issue #23) con las pestañas Posts (#24) y Likes (#25).
 /// Se abre al tocar el autor de un post (usuario = su username)
@@ -21,7 +22,10 @@ class _Profile extends State<Profile> {
 
   late final Future<Map<String, dynamic>> _perfil = widget.usuario == null
       ? _controller.perfilPropio()
-      : Future.value(_controller.perfil(widget.usuario!));
+      : _controller.perfil(widget.usuario!);
+  late final Future<List<Map<String, dynamic>>> _posts = _perfil.then(
+    (perfil) => _controller.cargarPosts(userId: perfil['userId'] as String),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -58,14 +62,6 @@ class _Profile extends State<Profile> {
 
   Widget _contenido(BuildContext context, Map<String, dynamic> perfil) {
     final l10n = AppLocalizations.of(context)!;
-    // Perfil todavía no tiene posts ni likes reales.
-    final posts = widget.usuario == null
-        ? <Map<String, dynamic>>[]
-        : _controller.postsDe(widget.usuario!);
-    final likes = widget.usuario == null
-        ? <Map<String, dynamic>>[]
-        : _controller.likesDe(widget.usuario!);
-
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -105,11 +101,16 @@ class _Profile extends State<Profile> {
               ),
             ),
           ],
-          body: TabBarView(
-            children: [
-              _ListaPosts(posts: posts),
-              _ListaPosts(posts: likes),
-            ],
+          body: FutureBuilder<List<Map<String, dynamic>>>(
+            future: _posts,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) return Center(child: Text(l10n.errorDesconocido));
+              if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+              return TabBarView(children: [
+                _ListaPosts(posts: snapshot.data!, usuario: perfil['usuario']),
+                const Center(child: Text('Aún no hay likes.')),
+              ]);
+            },
           ),
         ),
       ),
@@ -246,15 +247,20 @@ class _Contador extends StatelessWidget {
 
 class _ListaPosts extends StatelessWidget {
   final List<Map<String, dynamic>> posts;
+  final String? usuario;
 
-  const _ListaPosts({required this.posts});
+  const _ListaPosts({required this.posts, this.usuario});
 
   @override
   Widget build(BuildContext context) {
+    if (posts.isEmpty) {
+      return const Center(child: Text('Este usuario todavía no ha publicado.'));
+    }
     return ListView.builder(
       padding: EdgeInsets.zero,
       itemCount: posts.length,
-      itemBuilder: (context, i) => PostCard.desdeMapa(posts[i]),
+      itemBuilder: (context, i) => PostCard.desdeMapa(posts[i],
+        onAutorTap: () => abrirPerfil(context, usuario ?? posts[i]['usuario'])),
     );
   }
 }
