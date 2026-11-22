@@ -259,6 +259,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar sesión'**
   String get cerrarSesion;
+
+  /// No description provided for @verPerfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver perfil'**
+  String get verPerfil;
 }
 
 class _AppLocalizationsDelegate

@@ -146,13 +146,21 @@ class PostCard extends StatelessWidget {
   }
 }
 
-/// Foto de perfil con las iniciales del nombre.
+/// Foto de perfil, o las iniciales del nombre si no hay foto.
 class Avatar extends StatelessWidget {
   final String nombre;
   final Color color;
   final double radio;
+  /// Si existe, se muestra esta foto; si es null, las iniciales.
+  final String? imagenUrl;
 
-  const Avatar({super.key, required this.nombre, required this.color, required this.radio});
+  const Avatar({
+    super.key,
+    required this.nombre,
+    required this.color,
+    required this.radio,
+    this.imagenUrl,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -160,10 +168,13 @@ class Avatar extends StatelessWidget {
     return CircleAvatar(
       radius: radio,
       backgroundColor: color,
-      child: Text(
-        iniciales,
-        style: TextStyle(color: Colors.white, fontSize: radio * 0.8, fontWeight: FontWeight.w500),
-      ),
+      backgroundImage: imagenUrl == null ? null : NetworkImage(imagenUrl!),
+      child: imagenUrl != null
+          ? null
+          : Text(
+              iniciales,
+              style: TextStyle(color: Colors.white, fontSize: radio * 0.8, fontWeight: FontWeight.w500),
+            ),
     );
   }
 }
