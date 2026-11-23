@@ -45,7 +45,7 @@ class _MainApp extends State<MainApp> {
         themeMode: SettingsController.instance.themeMode,
         theme: ThemeData(brightness: Brightness.light),
         darkTheme: ThemeData(brightness: Brightness.dark),
-        locale: const Locale('en'),
+        locale: SettingsController.instance.locale,
         // Los delegados de Material/Cupertino/Widgets deben ser los de material_ui
         // (la app usa package:material_ui); los que genera gen-l10n son los de
         // flutter_localizations y no sirven para los widgets de material_ui.

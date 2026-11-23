@@ -97,5 +97,9 @@
 
     "temaClaro": "Claro",
     "temaOscuro": "Oscuro",
-    "temaSistema": "Igual que el sistema"
+    "temaSistema": "Igual que el sistema",
+
+    "idiomaEspanol": "Español",
+    "idiomaIngles": "Inglés",
+    "idiomaSistema": "Igual que el sistema"
 }

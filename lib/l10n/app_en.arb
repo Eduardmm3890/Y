@@ -84,5 +84,9 @@
 
     "temaClaro": "Light",
     "temaOscuro": "Dark",
-    "temaSistema": "Same as system"
+    "temaSistema": "Same as system",
+
+    "idiomaEspanol": "Spanish",
+    "idiomaIngles": "English",
+    "idiomaSistema": "Same as system"
 }

@@ -4,7 +4,7 @@ import 'package:y/l10n/app_localizations.dart';
 import 'package:y/View/y_colors.dart';
 
 /// Vista Configuración (issue padre).
-/// Tema (#31) ya funciona; Idioma (#32) y Editar perfil (#26) siguen solo visuales.
+/// Tema (#31) e Idioma (#32) ya funcionan; Editar perfil (#26) sigue solo visual.
 class Settings extends StatelessWidget {
   const Settings({super.key});
 
@@ -52,7 +52,12 @@ class Settings extends StatelessWidget {
               ),
               Divider(height: 1, color: YColors.divisor(context)),
               // Issue #32
-              fila(Icons.language, l10n.idioma, l10n.idiomaDescripcion),
+              fila(
+                Icons.language,
+                l10n.idioma,
+                _nombreIdioma(l10n, SettingsController.instance.locale),
+                onTap: () => _elegirIdioma(context),
+              ),
               Divider(height: 1, color: YColors.divisor(context)),
               // Issue #31
               fila(
@@ -110,6 +115,49 @@ void _elegirTema(BuildContext context) {
             opcion(l10n.temaSistema, ThemeMode.system),
           ],
         ),
+      ),
+    ),
+  );
+}
+
+/// Nombre del idioma actual, para mostrarlo en la fila.
+String _nombreIdioma(AppLocalizations l10n, Locale? locale) {
+  if (locale == null) {
+    return l10n.temaSistema;
+  }
+  return locale.languageCode == 'en' ? 'English' : 'Español';
+}
+
+/// Diálogo con las opciones de idioma (Español, English y Sistema).
+void _elegirIdioma(BuildContext context) {
+  Widget opcion(String texto, Locale? nuevoLocale) {
+    final ajustes = SettingsController.instance;
+    return ListTile(
+      title: Text(texto),
+      trailing: ajustes.locale?.languageCode == nuevoLocale?.languageCode
+          ? const Icon(Icons.check, color: YColors.azul)
+          : null,
+      onTap: () => ajustes.cambiarIdioma(nuevoLocale),
+    );
+  }
+
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(AppLocalizations.of(context)!.idioma),
+      content: ListenableBuilder(
+        listenable: SettingsController.instance,
+        builder: (context, _) {
+          final l10n = AppLocalizations.of(context)!;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              opcion(l10n.idiomaEspanol, const Locale('es')),
+              opcion(l10n.idiomaIngles, const Locale('en')),
+              opcion(l10n.idiomaSistema, null),
+            ],
+          );
+        },
       ),
     ),
   );

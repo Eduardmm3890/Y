@@ -258,4 +258,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get temaSistema => 'Same as system';
+
+  @override
+  String get idiomaEspanol => 'Spanish';
+
+  @override
+  String get idiomaIngles => 'English';
+
+  @override
+  String get idiomaSistema => 'Same as system';
 }

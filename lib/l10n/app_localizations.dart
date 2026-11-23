@@ -535,6 +535,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Same as system'**
   String get temaSistema;
+
+  /// No description provided for @idiomaEspanol.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish'**
+  String get idiomaEspanol;
+
+  /// No description provided for @idiomaIngles.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get idiomaIngles;
+
+  /// No description provided for @idiomaSistema.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as system'**
+  String get idiomaSistema;
 }
 
 class _AppLocalizationsDelegate
