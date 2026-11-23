@@ -233,4 +233,77 @@ class AppLocalizationsEs extends AppLocalizations {
   String fileCounter(int current, int total) {
     return '$current/$total';
   }
+
+  @override
+  String get configuracion => 'Configuración';
+
+  @override
+  String get editarPerfil => 'Editar perfil';
+
+  @override
+  String get editarPerfilDescripcion => 'Cambiar foto de perfil y banner';
+
+  @override
+  String get idioma => 'Idioma';
+
+  @override
+  String get idiomaDescripcion => 'Español o inglés';
+
+  @override
+  String get tema => 'Tema';
+
+  @override
+  String get temaDescripcion => 'Claro u oscuro';
+
+  @override
+  String get temaClaro => 'Claro';
+
+  @override
+  String get temaOscuro => 'Oscuro';
+
+  @override
+  String get temaSistema => 'Igual que el sistema';
+
+  @override
+  String get idiomaEspanol => 'Español';
+
+  @override
+  String get idiomaIngles => 'Inglés';
+
+  @override
+  String get idiomaSistema => 'Igual que el sistema';
+
+  @override
+  String get buscarUsuarios => 'Buscar usuarios';
+
+  @override
+  String get buscarUsuariosHint => 'Busca por nombre de usuario';
+
+  @override
+  String get sinResultados => 'No se encontraron usuarios.';
+
+  @override
+  String get solicitudesSeguimiento => 'Solicitudes de seguimiento';
+
+  @override
+  String get sinSolicitudes => 'No tienes solicitudes pendientes.';
+
+  @override
+  String get aceptar => 'Aceptar';
+
+  @override
+  String get rechazar => 'Rechazar';
+
+  @override
+  String get solicitar => 'Solicitar';
+
+  @override
+  String get solicitado => 'Solicitado';
+
+  @override
+  String get cuentaPrivada => 'Cuenta privada';
+
+  @override
+  String get cuentaPrivadaDescripcion =>
+      'Solo las personas que apruebes pueden ver tus posts, likes y listas.';
 }

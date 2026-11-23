@@ -23,13 +23,14 @@ class _Home extends State<Home> {
   );
 
   Future<void> _recargar() async {
-    if (mounted) {
-      setState(
-        () => _posts = _controller.cargarPosts(
-          publicOnly: true,
-          rootPostsOnly: true,
-        ),
-      );
+    if (!mounted) return;
+    setState(() {
+      _posts = _controller.cargarPosts(publicOnly: true, rootPostsOnly: true);
+    });
+    try {
+      await _posts;
+    } catch (_) {
+      // Si falla, el FutureBuilder ya muestra el error en pantalla.
     }
   }
 
@@ -50,18 +51,27 @@ class _Home extends State<Home> {
             return const Center(child: CircularProgressIndicator());
           }
           final posts = snapshot.data!;
-          if (posts.isEmpty) {
-            return Center(child: Text(l10n.emptyHomeFeed));
-          }
           return RefreshIndicator(
             onRefresh: _recargar,
-            child: ListView.builder(
-              itemCount: posts.length,
-              itemBuilder: (context, i) => PostCard.desdeMapa(
-                posts[i],
-                onAutorTap: () => abrirPerfil(context, posts[i]['usuario']),
-              ),
-            ),
+            child: posts.isEmpty
+                ? CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(child: Text(l10n.emptyHomeFeed)),
+                      ),
+                    ],
+                  )
+                : ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: posts.length,
+                    itemBuilder: (context, i) => PostCard.desdeMapa(
+                      posts[i],
+                      onAutorTap: () =>
+                          abrirPerfil(context, posts[i]['usuario']),
+                    ),
+                  ),
           );
         },
       ),

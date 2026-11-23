@@ -231,4 +231,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String fileCounter(int current, int total) {
     return '$current/$total';
   }
+
+  @override
+  String get configuracion => 'Settings';
+
+  @override
+  String get editarPerfil => 'Edit profile';
+
+  @override
+  String get editarPerfilDescripcion => 'Change profile picture and banner';
+
+  @override
+  String get idioma => 'Language';
+
+  @override
+  String get idiomaDescripcion => 'Spanish or English';
+
+  @override
+  String get tema => 'Theme';
+
+  @override
+  String get temaDescripcion => 'Light or dark';
+
+  @override
+  String get temaClaro => 'Light';
+
+  @override
+  String get temaOscuro => 'Dark';
+
+  @override
+  String get temaSistema => 'Same as system';
+
+  @override
+  String get idiomaEspanol => 'Spanish';
+
+  @override
+  String get idiomaIngles => 'English';
+
+  @override
+  String get idiomaSistema => 'Same as system';
+
+  @override
+  String get buscarUsuarios => 'Search users';
+
+  @override
+  String get buscarUsuariosHint => 'Search by username';
+
+  @override
+  String get sinResultados => 'No users found.';
+
+  @override
+  String get solicitudesSeguimiento => 'Follow requests';
+
+  @override
+  String get sinSolicitudes => 'You have no pending follow requests.';
+
+  @override
+  String get aceptar => 'Accept';
+
+  @override
+  String get rechazar => 'Decline';
+
+  @override
+  String get solicitar => 'Request';
+
+  @override
+  String get solicitado => 'Requested';
+
+  @override
+  String get cuentaPrivada => 'Private account';
+
+  @override
+  String get cuentaPrivadaDescripcion =>
+      'Only people you approve can see your posts, likes and lists.';
 }

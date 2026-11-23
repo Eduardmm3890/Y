@@ -73,5 +73,33 @@
     "@updateLikeError": {"placeholders": {"error": {}}},
     "@feedLoadError": {"placeholders": {"error": {}}},
     "@followUpdateError": {"placeholders": {"error": {}}},
-    "@fileCounter": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}}
+    "@fileCounter": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+
+    "configuracion": "Settings",
+    "editarPerfil": "Edit profile",
+    "editarPerfilDescripcion": "Change profile picture and banner",
+    "idioma": "Language",
+    "idiomaDescripcion": "Spanish or English",
+    "tema": "Theme",
+    "temaDescripcion": "Light or dark",
+
+    "temaClaro": "Light",
+    "temaOscuro": "Dark",
+    "temaSistema": "Same as system",
+
+    "idiomaEspanol": "Spanish",
+    "idiomaIngles": "English",
+    "idiomaSistema": "Same as system",
+
+    "buscarUsuarios": "Search users",
+    "buscarUsuariosHint": "Search by username",
+    "sinResultados": "No users found.",
+    "solicitudesSeguimiento": "Follow requests",
+    "sinSolicitudes": "You have no pending follow requests.",
+    "aceptar": "Accept",
+    "rechazar": "Decline",
+    "solicitar": "Request",
+    "solicitado": "Requested",
+    "cuentaPrivada": "Private account",
+    "cuentaPrivadaDescripcion": "Only people you approve can see your posts, likes and lists."
 }

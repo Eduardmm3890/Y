@@ -481,6 +481,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{current}/{total}'**
   String fileCounter(int current, int total);
+
+  /// No description provided for @configuracion.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get configuracion;
+
+  /// No description provided for @editarPerfil.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editarPerfil;
+
+  /// No description provided for @editarPerfilDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile picture and banner'**
+  String get editarPerfilDescripcion;
+
+  /// No description provided for @idioma.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get idioma;
+
+  /// No description provided for @idiomaDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish or English'**
+  String get idiomaDescripcion;
+
+  /// No description provided for @tema.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get tema;
+
+  /// No description provided for @temaDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark'**
+  String get temaDescripcion;
+
+  /// No description provided for @temaClaro.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get temaClaro;
+
+  /// No description provided for @temaOscuro.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get temaOscuro;
+
+  /// No description provided for @temaSistema.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as system'**
+  String get temaSistema;
+
+  /// No description provided for @idiomaEspanol.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish'**
+  String get idiomaEspanol;
+
+  /// No description provided for @idiomaIngles.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get idiomaIngles;
+
+  /// No description provided for @idiomaSistema.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as system'**
+  String get idiomaSistema;
+
+  /// No description provided for @buscarUsuarios.
+  ///
+  /// In en, this message translates to:
+  /// **'Search users'**
+  String get buscarUsuarios;
+
+  /// No description provided for @buscarUsuariosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by username'**
+  String get buscarUsuariosHint;
+
+  /// No description provided for @sinResultados.
+  ///
+  /// In en, this message translates to:
+  /// **'No users found.'**
+  String get sinResultados;
+
+  /// No description provided for @solicitudesSeguimiento.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow requests'**
+  String get solicitudesSeguimiento;
+
+  /// No description provided for @sinSolicitudes.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no pending follow requests.'**
+  String get sinSolicitudes;
+
+  /// No description provided for @aceptar.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get aceptar;
+
+  /// No description provided for @rechazar.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get rechazar;
+
+  /// No description provided for @solicitar.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get solicitar;
+
+  /// No description provided for @solicitado.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get solicitado;
+
+  /// No description provided for @cuentaPrivada.
+  ///
+  /// In en, this message translates to:
+  /// **'Private account'**
+  String get cuentaPrivada;
+
+  /// No description provided for @cuentaPrivadaDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people you approve can see your posts, likes and lists.'**
+  String get cuentaPrivadaDescripcion;
 }
 
 class _AppLocalizationsDelegate

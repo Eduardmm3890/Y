@@ -86,5 +86,33 @@
     "@updateLikeError": {"placeholders": {"error": {}}},
     "@feedLoadError": {"placeholders": {"error": {}}},
     "@followUpdateError": {"placeholders": {"error": {}}},
-    "@fileCounter": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}}
+    "@fileCounter": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+
+    "configuracion": "Configuración",
+    "editarPerfil": "Editar perfil",
+    "editarPerfilDescripcion": "Cambiar foto de perfil y banner",
+    "idioma": "Idioma",
+    "idiomaDescripcion": "Español o inglés",
+    "tema": "Tema",
+    "temaDescripcion": "Claro u oscuro",
+
+    "temaClaro": "Claro",
+    "temaOscuro": "Oscuro",
+    "temaSistema": "Igual que el sistema",
+
+    "idiomaEspanol": "Español",
+    "idiomaIngles": "Inglés",
+    "idiomaSistema": "Igual que el sistema",
+
+    "buscarUsuarios": "Buscar usuarios",
+    "buscarUsuariosHint": "Busca por nombre de usuario",
+    "sinResultados": "No se encontraron usuarios.",
+    "solicitudesSeguimiento": "Solicitudes de seguimiento",
+    "sinSolicitudes": "No tienes solicitudes pendientes.",
+    "aceptar": "Aceptar",
+    "rechazar": "Rechazar",
+    "solicitar": "Solicitar",
+    "solicitado": "Solicitado",
+    "cuentaPrivada": "Cuenta privada",
+    "cuentaPrivadaDescripcion": "Solo las personas que apruebes pueden ver tus posts, likes y listas."
 }
