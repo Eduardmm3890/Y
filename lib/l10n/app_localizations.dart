@@ -517,6 +517,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Light or dark'**
   String get temaDescripcion;
+
+  /// No description provided for @temaClaro.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get temaClaro;
+
+  /// No description provided for @temaOscuro.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get temaOscuro;
+
+  /// No description provided for @temaSistema.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as system'**
+  String get temaSistema;
 }
 
 class _AppLocalizationsDelegate

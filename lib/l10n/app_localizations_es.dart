@@ -251,4 +251,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get temaDescripcion => 'Claro u oscuro';
+
+  @override
+  String get temaClaro => 'Claro';
+
+  @override
+  String get temaOscuro => 'Oscuro';
+
+  @override
+  String get temaSistema => 'Igual que el sistema';
 }

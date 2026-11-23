@@ -93,5 +93,9 @@
     "idioma": "Idioma",
     "idiomaDescripcion": "Español o inglés",
     "tema": "Tema",
-    "temaDescripcion": "Claro u oscuro"
+    "temaDescripcion": "Claro u oscuro",
+
+    "temaClaro": "Claro",
+    "temaOscuro": "Oscuro",
+    "temaSistema": "Igual que el sistema"
 }
