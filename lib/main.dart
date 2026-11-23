@@ -14,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_config.dart';
 import 'View/settings.dart';
+import 'Controller/settings_controller.dart';
 
 void main() async {
   await Supabase.initialize(
@@ -38,25 +39,31 @@ class MainApp extends StatefulWidget {
 class _MainApp extends State<MainApp> {
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      locale: const Locale('en'),
-      // Los delegados de Material/Cupertino/Widgets deben ser los de material_ui
-      // (la app usa package:material_ui); los que genera gen-l10n son los de
-      // flutter_localizations y no sirven para los widgets de material_ui.
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
+    return ListenableBuilder(
+      listenable: SettingsController.instance,
+      builder: (context, _) => MaterialApp(
+        themeMode: SettingsController.instance.themeMode,
+        theme: ThemeData(brightness: Brightness.light),
+        darkTheme: ThemeData(brightness: Brightness.dark),
+        locale: const Locale('en'),
+        // Los delegados de Material/Cupertino/Widgets deben ser los de material_ui
+        // (la app usa package:material_ui); los que genera gen-l10n son los de
+        // flutter_localizations y no sirven para los widgets de material_ui.
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
 
-      home: StreamBuilder<AuthState>(
-        stream: Supabase.instance.client.auth.onAuthStateChange,
-        builder: (context, snapshot) {
-          final sesion = snapshot.hasData
-              ? snapshot.data!.session
-              : Supabase.instance.client.auth.currentSession;
-          return sesion == null ? const Login() : HomePage();
-        },
+        home: StreamBuilder<AuthState>(
+          stream: Supabase.instance.client.auth.onAuthStateChange,
+          builder: (context, snapshot) {
+            final sesion = snapshot.hasData
+                ? snapshot.data!.session
+                : Supabase.instance.client.auth.currentSession;
+            return sesion == null ? const Login() : HomePage();
+          },
+        ),
       ),
     );
   }
@@ -168,6 +175,7 @@ class _HomePage extends State<HomePage> {
       body: IndexedStack(index: _select, children: [Home(), Following()]),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
+          backgroundColor: YColors.fondo(context),
           indicatorColor: YColors.azul.withValues(alpha: 0.16),
           iconTheme: WidgetStateProperty.resolveWith<IconThemeData?>(
             (states) => IconThemeData(

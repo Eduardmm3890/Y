@@ -80,5 +80,9 @@
     "idioma": "Language",
     "idiomaDescripcion": "Spanish or English",
     "tema": "Theme",
-    "temaDescripcion": "Light or dark"
+    "temaDescripcion": "Light or dark",
+
+    "temaClaro": "Light",
+    "temaOscuro": "Dark",
+    "temaSistema": "Same as system"
 }
