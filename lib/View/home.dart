@@ -19,11 +19,17 @@ class _Home extends State<Home> {
 
   late Future<List<Map<String, dynamic>>> _posts = _controller.cargarPosts(
     publicOnly: true,
+    rootPostsOnly: true,
   );
 
   Future<void> _recargar() async {
     if (mounted) {
-      setState(() => _posts = _controller.cargarPosts(publicOnly: true));
+      setState(
+        () => _posts = _controller.cargarPosts(
+          publicOnly: true,
+          rootPostsOnly: true,
+        ),
+      );
     }
   }
 

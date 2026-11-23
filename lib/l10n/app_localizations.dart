@@ -350,6 +350,12 @@ abstract class AppLocalizations {
   /// **'Replies'**
   String get repliesTitle;
 
+  /// No description provided for @postDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postDetailTitle;
+
   /// No description provided for @repliesLoadError.
   ///
   /// In en, this message translates to:
