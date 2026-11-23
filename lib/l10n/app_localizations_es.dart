@@ -154,6 +154,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get repliesTitle => 'Respuestas';
 
   @override
+  String get postDetailTitle => 'Publicación';
+
+  @override
   String get repliesLoadError => 'No se pudieron cargar las respuestas.';
 
   @override

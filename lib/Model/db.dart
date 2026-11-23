@@ -135,14 +135,11 @@ class DB {
     if (userId == null) throw StateError('No hay sesión iniciada');
 
     final postId = _newId();
-    await supabase.from('posts').insert({
-      'post_id': postId,
-      'user_id': userId,
-      'content': content.trim(),
-      'date_publication': DateTime.now().toUtc().toIso8601String(),
-      'asoc_post_id': null,
-    });
+    await _insertPost(postId, userId, content, parentPostId: null);
+    await _uploadPostFiles(postId, files);
+  }
 
+  Future<void> _uploadPostFiles(String postId, List<XFile> files) async {
     for (var i = 0; i < files.length; i++) {
       final file = files[i];
       final extension = file.name.contains('.')
@@ -194,6 +191,7 @@ class DB {
     List<String>? userIds,
     List<String>? postIds,
     String? parentPostId,
+    bool rootPostsOnly = false,
   }) async {
     final filters = [
       userId,
@@ -221,6 +219,7 @@ class DB {
     if (userIds != null) query = query.inFilter('user_id', userIds);
     if (postIds != null) query = query.inFilter('post_id', postIds);
     if (parentPostId != null) query = query.eq('asoc_post_id', parentPostId);
+    if (rootPostsOnly) query = query.isFilter('asoc_post_id', null);
     final rows = await query.order('date_publication', ascending: false);
     return rows
         .map<Map<String, dynamic>>((row) => Map<String, dynamic>.from(row))
@@ -401,14 +400,34 @@ class DB {
       fetchPosts(parentPostId: postId);
 
   Future<void> createComment(String postId, String content) async {
+    await createCommentWithFiles(postId, content, const []);
+  }
+
+  Future<void> createCommentWithFiles(
+    String parentPostId,
+    String content,
+    List<XFile> files,
+  ) async {
     final userId = currentUserId;
     if (userId == null) throw StateError('No hay sesión iniciada');
+    if (content.trim().isEmpty && files.isEmpty) return;
+    final commentId = _newId();
+    await _insertPost(commentId, userId, content, parentPostId: parentPostId);
+    await _uploadPostFiles(commentId, files);
+  }
+
+  Future<void> _insertPost(
+    String postId,
+    String userId,
+    String content, {
+    required String? parentPostId,
+  }) async {
     await supabase.from('posts').insert({
-      'post_id': _newId(),
+      'post_id': postId,
       'user_id': userId,
       'content': content.trim(),
       'date_publication': DateTime.now().toUtc().toIso8601String(),
-      'asoc_post_id': postId,
+      'asoc_post_id': parentPostId,
     });
   }
 

@@ -45,6 +45,7 @@
     "pickFilesError": "Could not select files. {error}",
     "publishError": "Could not publish. {error}",
     "repliesTitle": "Replies",
+    "postDetailTitle": "Post",
     "repliesLoadError": "Could not load replies.",
     "emptyReplies": "There are no replies yet.",
     "replyHint": "Write a reply",
