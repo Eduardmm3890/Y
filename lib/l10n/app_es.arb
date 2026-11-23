@@ -58,6 +58,7 @@
     "pickFilesError": "No se pudieron seleccionar los archivos. {error}",
     "publishError": "No se pudo publicar. {error}",
     "repliesTitle": "Respuestas",
+    "postDetailTitle": "Publicación",
     "repliesLoadError": "No se pudieron cargar las respuestas.",
     "emptyReplies": "Aún no hay respuestas.",
     "replyHint": "Escribe una respuesta",

@@ -154,6 +154,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repliesTitle => 'Replies';
 
   @override
+  String get postDetailTitle => 'Post';
+
+  @override
   String get repliesLoadError => 'Could not load replies.';
 
   @override
