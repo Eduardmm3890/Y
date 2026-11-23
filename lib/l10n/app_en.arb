@@ -73,5 +73,21 @@
     "@updateLikeError": {"placeholders": {"error": {}}},
     "@feedLoadError": {"placeholders": {"error": {}}},
     "@followUpdateError": {"placeholders": {"error": {}}},
-    "@fileCounter": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}}
+    "@fileCounter": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+
+    "configuracion": "Settings",
+    "editarPerfil": "Edit profile",
+    "editarPerfilDescripcion": "Change profile picture and banner",
+    "idioma": "Language",
+    "idiomaDescripcion": "Spanish or English",
+    "tema": "Theme",
+    "temaDescripcion": "Light or dark",
+
+    "temaClaro": "Light",
+    "temaOscuro": "Dark",
+    "temaSistema": "Same as system",
+
+    "idiomaEspanol": "Spanish",
+    "idiomaIngles": "English",
+    "idiomaSistema": "Same as system"
 }

@@ -481,6 +481,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{current}/{total}'**
   String fileCounter(int current, int total);
+
+  /// No description provided for @configuracion.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get configuracion;
+
+  /// No description provided for @editarPerfil.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editarPerfil;
+
+  /// No description provided for @editarPerfilDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile picture and banner'**
+  String get editarPerfilDescripcion;
+
+  /// No description provided for @idioma.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get idioma;
+
+  /// No description provided for @idiomaDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish or English'**
+  String get idiomaDescripcion;
+
+  /// No description provided for @tema.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get tema;
+
+  /// No description provided for @temaDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark'**
+  String get temaDescripcion;
+
+  /// No description provided for @temaClaro.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get temaClaro;
+
+  /// No description provided for @temaOscuro.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get temaOscuro;
+
+  /// No description provided for @temaSistema.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as system'**
+  String get temaSistema;
+
+  /// No description provided for @idiomaEspanol.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish'**
+  String get idiomaEspanol;
+
+  /// No description provided for @idiomaIngles.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get idiomaIngles;
+
+  /// No description provided for @idiomaSistema.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as system'**
+  String get idiomaSistema;
 }
 
 class _AppLocalizationsDelegate
