@@ -5,6 +5,9 @@ import 'View/following.dart';
 import 'View/login.dart';
 import 'View/profile.dart';
 import 'Controller/auth_controller.dart';
+import 'Model/db.dart';
+import 'View/post_card.dart' show Avatar;
+import 'View/y_colors.dart';
 
 import 'package:y/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -35,6 +38,7 @@ class _MainApp extends State<MainApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      locale: const Locale('en'),
       // Los delegados de Material/Cupertino/Widgets deben ser los de material_ui
       // (la app usa package:material_ui); los que genera gen-l10n son los de
       // flutter_localizations y no sirven para los widgets de material_ui.
@@ -48,9 +52,9 @@ class _MainApp extends State<MainApp> {
         stream: Supabase.instance.client.auth.onAuthStateChange,
         builder: (context, snapshot) {
           final sesion = snapshot.hasData
-            ? snapshot.data!.session
-            : Supabase.instance.client.auth.currentSession;
-        return sesion == null ? const Login() : HomePage();
+              ? snapshot.data!.session
+              : Supabase.instance.client.auth.currentSession;
+          return sesion == null ? const Login() : HomePage();
         },
       ),
     );
@@ -66,6 +70,8 @@ class HomePage extends StatefulWidget {
 
 class _HomePage extends State<HomePage> {
   int _select = 0;
+  String? _avatarUserId;
+  Future<String?>? _avatarUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +79,13 @@ class _HomePage extends State<HomePage> {
     final List<String> titles = [l10n.inicio, l10n.siguiendo];
     final sesion = Supabase.instance.client.auth.currentUser;
     final nombre = sesion?.userMetadata?['username'] ?? sesion?.email ?? '';
+    final userId = sesion?.id;
+    if (_avatarUserId != userId) {
+      _avatarUserId = userId;
+      _avatarUrl = userId == null
+          ? Future<String?>.value(null)
+          : DB().profileImageUrlForUser(userId);
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -121,32 +134,59 @@ class _HomePage extends State<HomePage> {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(nombre, style: const TextStyle(color: Colors.white, fontSize: 16)),
+                child: FutureBuilder<String?>(
+                  future: _avatarUrl,
+                  builder: (context, snapshot) => Avatar(
+                    nombre: nombre,
+                    color: Colors.white,
+                    radio: 18,
+                    imagenUrl: snapshot.data,
+                  ),
+                ),
               ),
             ),
           ),
         ],
       ),
       body: IndexedStack(index: _select, children: [Home(), Following()]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _select,
-        onDestinationSelected: (int index) {
-          setState(() {
-            _select = index;
-          });
-        },
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: titles[0],
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          indicatorColor: YColors.azul.withValues(alpha: 0.16),
+          iconTheme: WidgetStateProperty.resolveWith<IconThemeData?>(
+            (states) => IconThemeData(
+              color: states.contains(WidgetState.selected)
+                  ? YColors.azul
+                  : YColors.secundario(context),
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: titles[1],
+          labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>(
+            (states) => TextStyle(
+              color: states.contains(WidgetState.selected)
+                  ? YColors.azul
+                  : YColors.secundario(context),
+            ),
           ),
-        ],
+        ),
+        child: NavigationBar(
+          selectedIndex: _select,
+          onDestinationSelected: (int index) {
+            setState(() {
+              _select = index;
+            });
+          },
+          destinations: [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: titles[0],
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              selectedIcon: Icon(Icons.person),
+              label: titles[1],
+            ),
+          ],
+        ),
       ),
     );
   }

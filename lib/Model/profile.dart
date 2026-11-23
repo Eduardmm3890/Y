@@ -5,11 +5,13 @@ class Profile {
   // Ids de la tabla media (null si el usuario no ha subido foto/banner).
   final String? profileImage;
   final String? profileBanner;
+  final bool isPrivate;
 
   Profile({
     required this.userId,
     this.profileImage,
     this.profileBanner,
+    this.isPrivate = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -17,6 +19,7 @@ class Profile {
       'user_id': userId,
       'profile_image_media_id': profileImage,
       'profile_banner_media_id': profileBanner,
+      'private': isPrivate,
     };
   }
 
@@ -25,6 +28,7 @@ class Profile {
       userId: map['user_id'],
       profileImage: map['profile_image_media_id'],
       profileBanner: map['profile_banner_media_id'],
+      isPrivate: map['private'] as bool? ?? false,
     );
   }
 }
