@@ -228,4 +228,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String fileCounter(int current, int total) {
     return '$current/$total';
   }
+
+  @override
+  String get configuracion => 'Settings';
+
+  @override
+  String get editarPerfil => 'Edit profile';
+
+  @override
+  String get editarPerfilDescripcion => 'Change profile picture and banner';
+
+  @override
+  String get idioma => 'Language';
+
+  @override
+  String get idiomaDescripcion => 'Spanish or English';
+
+  @override
+  String get tema => 'Theme';
+
+  @override
+  String get temaDescripcion => 'Light or dark';
 }

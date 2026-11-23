@@ -475,6 +475,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{current}/{total}'**
   String fileCounter(int current, int total);
+
+  /// No description provided for @configuracion.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get configuracion;
+
+  /// No description provided for @editarPerfil.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editarPerfil;
+
+  /// No description provided for @editarPerfilDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile picture and banner'**
+  String get editarPerfilDescripcion;
+
+  /// No description provided for @idioma.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get idioma;
+
+  /// No description provided for @idiomaDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish or English'**
+  String get idiomaDescripcion;
+
+  /// No description provided for @tema.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get tema;
+
+  /// No description provided for @temaDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark'**
+  String get temaDescripcion;
 }
 
 class _AppLocalizationsDelegate

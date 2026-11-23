@@ -13,6 +13,7 @@ import 'package:y/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_config.dart';
+import 'View/settings.dart';
 
 void main() async {
   await Supabase.initialize(
@@ -103,6 +104,11 @@ class _HomePage extends State<HomePage> {
                   context,
                   MaterialPageRoute(builder: (context) => const Profile()),
                 );
+              } else if (value == 'settings') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const Settings()),
+                );
               } else if (value == 'logout') {
                 await AuthController().logoutUser();
               }
@@ -116,6 +122,17 @@ class _HomePage extends State<HomePage> {
                     const Icon(Icons.person_outline, size: 18),
                     const SizedBox(width: 10),
                     Text(l10n.verPerfil),
+                  ],
+                ),
+              ),
+              PopupMenuItem<String>(
+                value: 'settings',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.settings_outlined, size: 18),
+                    const SizedBox(width: 10),
+                    Text(l10n.configuracion),
                   ],
                 ),
               ),

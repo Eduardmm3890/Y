@@ -85,5 +85,13 @@
     "@updateLikeError": {"placeholders": {"error": {}}},
     "@feedLoadError": {"placeholders": {"error": {}}},
     "@followUpdateError": {"placeholders": {"error": {}}},
-    "@fileCounter": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}}
+    "@fileCounter": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+
+    "configuracion": "Configuración",
+    "editarPerfil": "Editar perfil",
+    "editarPerfilDescripcion": "Cambiar foto de perfil y banner",
+    "idioma": "Idioma",
+    "idiomaDescripcion": "Español o inglés",
+    "tema": "Tema",
+    "temaDescripcion": "Claro u oscuro"
 }
