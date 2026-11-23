@@ -3,6 +3,7 @@ import 'package:y/Model/user.dart';
 import 'package:y/Model/profile.dart';
 import 'package:y/Model/media.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'dart:math';
 
@@ -447,6 +448,112 @@ class DB {
         .eq('username', username)
         .maybeSingle();
     return row?['user_id'] as String?;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Búsqueda de usuarios (#51)
+  // ---------------------------------------------------------------------------
+
+  /// Usuarios cuyo nombre contiene [texto], sin distinguir mayúsculas.
+  Future<List<Map<String, dynamic>>> searchUsers(String texto) async {
+    // Se quitan los comodines de SQL para que se busque el texto tal cual.
+    final limpio = texto.trim().replaceAll(RegExp(r'[%_,()]'), '');
+    if (limpio.isEmpty) return [];
+    final rows = await supabase
+        .from('users')
+        .select('user_id,username')
+        .ilike('username', '%$limpio%')
+        .order('username')
+        .limit(30);
+    return rows.map((row) => Map<String, dynamic>.from(row)).toList();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Perfil privado y solicitudes de seguimiento (#52)
+  // ---------------------------------------------------------------------------
+
+  /// Pone el perfil del usuario con sesión como privado o público.
+  Future<void> setPrivateProfile(bool private) async {
+    final userId = currentUserId;
+    if (userId == null) throw StateError('No hay sesión iniciada');
+    await supabase
+        .from('profiles')
+        .update({'private': private})
+        .eq('user_id', userId);
+  }
+
+  /// Si el usuario con sesión ya pidió seguir a [targetId].
+  Future<bool> hasPendingFollowRequest(String targetId) async {
+    final userId = currentUserId;
+    if (userId == null || userId == targetId) return false;
+    try {
+      final row = await supabase
+          .from('follow_requests')
+          .select('target_id')
+          .eq('requester_id', userId)
+          .eq('target_id', targetId)
+          .maybeSingle();
+      return row != null;
+    } catch (error) {
+      debugPrint('No se pudo consultar la solicitud: $error');
+      return false;
+    }
+  }
+
+  Future<void> sendFollowRequest(String targetId) async {
+    final userId = currentUserId;
+    if (userId == null) throw StateError('No hay sesión iniciada');
+    await supabase.from('follow_requests').insert({
+      'requester_id': userId,
+      'target_id': targetId,
+    });
+  }
+
+  Future<void> cancelFollowRequest(String targetId) async {
+    final userId = currentUserId;
+    if (userId == null) return;
+    await supabase
+        .from('follow_requests')
+        .delete()
+        .eq('requester_id', userId)
+        .eq('target_id', targetId);
+  }
+
+  /// Usuarios que pidieron seguir al usuario con sesión, del más reciente
+  /// al más antiguo.
+  Future<List<Map<String, dynamic>>> incomingFollowRequests() async {
+    final userId = currentUserId;
+    if (userId == null) return [];
+    final rows = await supabase
+        .from('follow_requests')
+        .select('requester_id')
+        .eq('target_id', userId)
+        .order('created_at', ascending: false);
+    return _usersForIds(
+      rows.map((row) => row['requester_id'] as String).toList(),
+    );
+  }
+
+  /// Acepta la solicitud: [requesterId] pasa a seguir al usuario con sesión.
+  Future<void> acceptFollowRequest(String requesterId) async {
+    final userId = currentUserId;
+    if (userId == null) throw StateError('No hay sesión iniciada');
+    await supabase.from('follows').insert({
+      'follower_id': requesterId,
+      'follow_id': userId,
+    });
+    await rejectFollowRequest(requesterId);
+  }
+
+  /// Rechaza (borra) la solicitud de [requesterId].
+  Future<void> rejectFollowRequest(String requesterId) async {
+    final userId = currentUserId;
+    if (userId == null) return;
+    await supabase
+        .from('follow_requests')
+        .delete()
+        .eq('requester_id', requesterId)
+        .eq('target_id', userId);
   }
 
   String _newId() {

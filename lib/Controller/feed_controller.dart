@@ -196,6 +196,9 @@ class FeedController {
     final followingCount = await _db.countFollowing(id);
     final followerCount = await _db.countFollowers(id);
     final isFollowing = await _db.isFollowing(id);
+    final requested = propio || isFollowing
+        ? false
+        : await _db.hasPendingFollowRequest(id);
     final imageUrl = await _urlDe(profile?.profileImage);
     final bannerUrl = await _urlDe(profile?.profileBanner);
     return {
@@ -207,6 +210,7 @@ class FeedController {
       'siguiendo': followingCount,
       'seguidores': followerCount,
       'isFollowing': isFollowing,
+      'requested': requested,
       'private': profile?.isPrivate ?? false,
       'posts': postCount,
       'registro': propio

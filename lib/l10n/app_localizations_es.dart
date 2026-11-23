@@ -272,4 +272,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get idiomaSistema => 'Igual que el sistema';
+
+  @override
+  String get buscarUsuarios => 'Buscar usuarios';
+
+  @override
+  String get buscarUsuariosHint => 'Busca por nombre de usuario';
+
+  @override
+  String get sinResultados => 'No se encontraron usuarios.';
+
+  @override
+  String get solicitudesSeguimiento => 'Solicitudes de seguimiento';
+
+  @override
+  String get sinSolicitudes => 'No tienes solicitudes pendientes.';
+
+  @override
+  String get aceptar => 'Aceptar';
+
+  @override
+  String get rechazar => 'Rechazar';
+
+  @override
+  String get solicitar => 'Solicitar';
+
+  @override
+  String get solicitado => 'Solicitado';
+
+  @override
+  String get cuentaPrivada => 'Cuenta privada';
+
+  @override
+  String get cuentaPrivadaDescripcion =>
+      'Solo las personas que apruebes pueden ver tus posts, likes y listas.';
 }
