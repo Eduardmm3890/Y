@@ -306,4 +306,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaPrivadaDescripcion =>
       'Solo las personas que apruebes pueden ver tus posts, likes y listas.';
+
+  @override
+  String get cambiarFotoPerfil => 'Cambiar foto de perfil';
+
+  @override
+  String get cambiarBanner => 'Cambiar banner';
+
+  @override
+  String get guardar => 'Guardar';
+
+  @override
+  String get perfilActualizado => 'Perfil actualizado';
+
+  @override
+  String perfilActualizarError(Object error) {
+    return 'No se pudo actualizar el perfil. $error';
+  }
 }

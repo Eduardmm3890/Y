@@ -114,5 +114,13 @@
     "solicitar": "Solicitar",
     "solicitado": "Solicitado",
     "cuentaPrivada": "Cuenta privada",
-    "cuentaPrivadaDescripcion": "Solo las personas que apruebes pueden ver tus posts, likes y listas."
+    "cuentaPrivadaDescripcion": "Solo las personas que apruebes pueden ver tus posts, likes y listas.",
+
+    "cambiarFotoPerfil": "Cambiar foto de perfil",
+    "cambiarBanner": "Cambiar banner",
+    "guardar": "Guardar",
+    "perfilActualizado": "Perfil actualizado",
+    "perfilActualizarError": "No se pudo actualizar el perfil. {error}",
+    "@perfilActualizarError": {"placeholders": {"error": {}}}
 }
+

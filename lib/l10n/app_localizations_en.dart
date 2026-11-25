@@ -304,4 +304,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cuentaPrivadaDescripcion =>
       'Only people you approve can see your posts, likes and lists.';
+
+  @override
+  String get cambiarFotoPerfil => 'Change profile picture';
+
+  @override
+  String get cambiarBanner => 'Change banner';
+
+  @override
+  String get guardar => 'Save';
+
+  @override
+  String get perfilActualizado => 'Profile updated';
+
+  @override
+  String perfilActualizarError(Object error) {
+    return 'Could not update the profile. $error';
+  }
 }

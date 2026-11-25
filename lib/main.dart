@@ -139,10 +139,12 @@ class _HomePage extends State<HomePage> {
                   ),
                 );
               } else if (value == 'settings') {
-                Navigator.push(
+                await Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const Settings()),
                 );
+                // Al volver de Configuración, recarga la foto del menú por si cambió (#26).
+                if (mounted) setState(() => _avatarUserId = null);
               } else if (value == 'logout') {
                 await AuthController().logoutUser();
               }
