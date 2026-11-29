@@ -19,6 +19,12 @@ import 'View/follow_requests.dart';
 import 'Controller/settings_controller.dart';
 
 void main() async {
+  // Necesario antes de usar plugins (SharedPreferences) antes de runApp.
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Carga el tema y el idioma guardados en el teléfono (#33).
+  await SettingsController.instance.cargar();
+
   await Supabase.initialize(
     url: AppConfig.dbURL,
     publishableKey: AppConfig.publishableKey,
@@ -133,10 +139,12 @@ class _HomePage extends State<HomePage> {
                   ),
                 );
               } else if (value == 'settings') {
-                Navigator.push(
+                await Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const Settings()),
                 );
+                // Al volver de Configuración, recarga la foto del menú por si cambió (#26).
+                if (mounted) setState(() => _avatarUserId = null);
               } else if (value == 'logout') {
                 await AuthController().logoutUser();
               }

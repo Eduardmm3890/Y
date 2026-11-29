@@ -625,6 +625,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only people you approve can see your posts, likes and lists.'**
   String get cuentaPrivadaDescripcion;
+
+  /// No description provided for @cambiarFotoPerfil.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile picture'**
+  String get cambiarFotoPerfil;
+
+  /// No description provided for @cambiarBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Change banner'**
+  String get cambiarBanner;
+
+  /// No description provided for @guardar.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get guardar;
+
+  /// No description provided for @perfilActualizado.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get perfilActualizado;
+
+  /// No description provided for @perfilActualizarError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the profile. {error}'**
+  String perfilActualizarError(Object error);
 }
 
 class _AppLocalizationsDelegate

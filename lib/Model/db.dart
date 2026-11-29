@@ -51,19 +51,76 @@ class DB {
   }
 
   /// Subir imagen de la foto de perfil al bucket 'media'.
-  /// Se guarda el archivo en la carpeta 'profile picture'
-  Future<void> uploadProfilePicture(XFile file, String filename) async {
+  /// Se guarda el archivo en la carpeta 'profile picture'.
+  /// Retorna la ruta en la que quedó guardado.
+  Future<String> uploadProfilePicture(XFile file, String filename) async {
     final bytes = await file.readAsBytes();
     String path = 'profile picture/$filename';
-    await supabase.storage.from('media').uploadBinary(path, bytes);
+    await supabase.storage
+        .from('media')
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: _mimeType(file)),
+        );
+    return path;
   }
 
-  /// Subir imagen de la foto de perfil al bucket 'media'.
-  /// Se guarda el archivo en la carpeta 'profile banner'
-  Future<void> uploadProfileBanner(XFile file, String filename) async {
+  /// Subir imagen del banner al bucket 'media'.
+  /// Se guarda el archivo en la carpeta 'profile banner'.
+  /// Retorna la ruta en la que quedó guardado.
+  Future<String> uploadProfileBanner(XFile file, String filename) async {
     final bytes = await file.readAsBytes();
     String path = 'profile banner/$filename';
-    await supabase.storage.from('media').uploadBinary(path, bytes);
+    await supabase.storage
+        .from('media')
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: _mimeType(file)),
+        );
+    return path;
+  }
+
+  /// Cambia la foto de perfil del usuario con sesión (#26).
+  Future<void> updateProfileImage(XFile file) async {
+    final path = await uploadProfilePicture(file, _profileFileName(file));
+    await _linkProfileMedia(path, 'profile_image_media_id');
+  }
+
+  /// Cambia el banner del perfil del usuario con sesión (#26).
+  Future<void> updateProfileBanner(XFile file) async {
+    final path = await uploadProfileBanner(file, _profileFileName(file));
+    await _linkProfileMedia(path, 'profile_banner_media_id');
+  }
+
+  /// Nombre de archivo para las imágenes de perfil: <userId>/<uuid>.<ext>.
+  /// La carpeta con el id del usuario es la que permite la política de storage,
+  /// y el uuid evita que se quede en caché la imagen anterior.
+  String _profileFileName(XFile file) {
+    final userId = currentUserId;
+    if (userId == null) throw StateError('No hay sesión iniciada');
+    final extension = file.name.contains('.')
+        ? file.name.split('.').last.toLowerCase()
+        : 'jpg';
+    return '$userId/${_newId()}.$extension';
+  }
+
+  /// Enlaza en profiles la imagen subida en [path].
+  /// El trigger handle_media_upload crea la fila en public.media al subir el
+  /// archivo (igual que con los posts); aquí solo se lee su media_id.
+  Future<void> _linkProfileMedia(String path, String column) async {
+    final userId = currentUserId;
+    if (userId == null) throw StateError('No hay sesión iniciada');
+    final mediaRow = await supabase
+        .from('media')
+        .select('media_id')
+        .eq('path', path)
+        .single();
+    await supabase
+        .from('profiles')
+        .update({column: mediaRow['media_id']})
+        .eq('user_id', userId);
   }
 
   /// Consulta sobre un solo perfil de usuario

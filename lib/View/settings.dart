@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:y/Controller/settings_controller.dart';
 import 'package:y/l10n/app_localizations.dart';
+import 'package:y/View/edit_profile.dart';
 import 'package:y/View/y_colors.dart';
 
 /// Vista Configuración (issue padre).
-/// Tema (#31) e Idioma (#32) ya funcionan; Editar perfil (#26) sigue solo visual.
+/// Tema (#31), Idioma (#32) y Editar perfil (#26) ya funcionan.
 class Settings extends StatelessWidget {
   const Settings({super.key});
 
@@ -49,6 +50,7 @@ class Settings extends StatelessWidget {
                 Icons.person_outline,
                 l10n.editarPerfil,
                 l10n.editarPerfilDescripcion,
+                onTap: () => _editarPerfil(context),
               ),
               Divider(height: 1, color: YColors.divisor(context)),
               // Issue #32
@@ -70,6 +72,19 @@ class Settings extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Abre Editar perfil (#26) y avisa si se guardaron cambios.
+Future<void> _editarPerfil(BuildContext context) async {
+  final guardado = await Navigator.push<bool>(
+    context,
+    MaterialPageRoute(builder: (context) => const EditProfile()),
+  );
+  if (guardado == true && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context)!.perfilActualizado)),
     );
   }
 }

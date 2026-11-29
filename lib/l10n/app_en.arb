@@ -101,5 +101,13 @@
     "solicitar": "Request",
     "solicitado": "Requested",
     "cuentaPrivada": "Private account",
-    "cuentaPrivadaDescripcion": "Only people you approve can see your posts, likes and lists."
+    "cuentaPrivadaDescripcion": "Only people you approve can see your posts, likes and lists.",
+
+    "cambiarFotoPerfil": "Change profile picture",
+    "cambiarBanner": "Change banner",
+    "guardar": "Save",
+    "perfilActualizado": "Profile updated",
+    "perfilActualizarError": "Could not update the profile. {error}",
+    "@perfilActualizarError": {"placeholders": {"error": {}}}
 }
+
