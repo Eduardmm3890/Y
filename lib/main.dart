@@ -14,17 +14,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_config.dart';
 import 'View/settings.dart';
-import 'View/search_users.dart';
-import 'View/follow_requests.dart';
 import 'Controller/settings_controller.dart';
 
 void main() async {
-  // Necesario antes de usar plugins (SharedPreferences) antes de runApp.
-  WidgetsFlutterBinding.ensureInitialized();
-
-  // Carga el tema y el idioma guardados en el teléfono (#33).
-  await SettingsController.instance.cargar();
-
   await Supabase.initialize(
     url: AppConfig.dbURL,
     publishableKey: AppConfig.publishableKey,
@@ -86,9 +78,6 @@ class HomePage extends StatefulWidget {
 
 class _HomePage extends State<HomePage> {
   int _select = 0;
-
-  /// Permite pedirle a la pestaña Siguiendo que recargue sus posts (#20).
-  final GlobalKey<FollowingState> _siguiendoKey = GlobalKey<FollowingState>();
   String? _avatarUserId;
   Future<String?>? _avatarUrl;
 
@@ -114,15 +103,6 @@ class _HomePage extends State<HomePage> {
         ),
         backgroundColor: Colors.blue,
         actions: [
-          // Búsqueda de usuarios (#51)
-          IconButton(
-            icon: const Icon(Icons.search, color: Colors.white),
-            tooltip: l10n.buscarUsuarios,
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SearchUsers()),
-            ),
-          ),
           PopupMenuButton<String>(
             tooltip: nombre,
             onSelected: (value) async {
@@ -130,13 +110,6 @@ class _HomePage extends State<HomePage> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const Profile()),
-                );
-              } else if (value == 'requests') {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const FollowRequests(),
-                  ),
                 );
               } else if (value == 'settings') {
                 Navigator.push(
@@ -156,17 +129,6 @@ class _HomePage extends State<HomePage> {
                     const Icon(Icons.person_outline, size: 18),
                     const SizedBox(width: 10),
                     Text(l10n.verPerfil),
-                  ],
-                ),
-              ),
-              PopupMenuItem<String>(
-                value: 'requests',
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.person_add_alt_outlined, size: 18),
-                    const SizedBox(width: 10),
-                    Text(l10n.solicitudesSeguimiento),
                   ],
                 ),
               ),
@@ -210,10 +172,7 @@ class _HomePage extends State<HomePage> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _select,
-        children: [Home(), Following(key: _siguiendoKey)],
-      ),
+      body: IndexedStack(index: _select, children: [Home(), Following()]),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           backgroundColor: YColors.fondo(context),
@@ -239,8 +198,6 @@ class _HomePage extends State<HomePage> {
             setState(() {
               _select = index;
             });
-            // Siguiendo se recarga cada vez que se abre su pestaña (#20).
-            if (index == 1) _siguiendoKey.currentState?.recargar();
           },
           destinations: [
             NavigationDestination(

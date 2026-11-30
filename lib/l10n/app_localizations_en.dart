@@ -154,9 +154,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repliesTitle => 'Replies';
 
   @override
-  String get postDetailTitle => 'Post';
-
-  @override
   String get repliesLoadError => 'Could not load replies.';
 
   @override
@@ -270,38 +267,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get idiomaSistema => 'Same as system';
-
-  @override
-  String get buscarUsuarios => 'Search users';
-
-  @override
-  String get buscarUsuariosHint => 'Search by username';
-
-  @override
-  String get sinResultados => 'No users found.';
-
-  @override
-  String get solicitudesSeguimiento => 'Follow requests';
-
-  @override
-  String get sinSolicitudes => 'You have no pending follow requests.';
-
-  @override
-  String get aceptar => 'Accept';
-
-  @override
-  String get rechazar => 'Decline';
-
-  @override
-  String get solicitar => 'Request';
-
-  @override
-  String get solicitado => 'Requested';
-
-  @override
-  String get cuentaPrivada => 'Private account';
-
-  @override
-  String get cuentaPrivadaDescripcion =>
-      'Only people you approve can see your posts, likes and lists.';
 }

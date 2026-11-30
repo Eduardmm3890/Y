@@ -9,7 +9,7 @@ class FeedController {
   Future<List<Map<String, dynamic>>> postsSiguiendo() async {
     final userIds = await _db.followedUserIds();
     if (userIds.isEmpty) return [];
-    return cargarPosts(userIds: userIds, rootPostsOnly: true);
+    return cargarPosts(userIds: userIds);
   }
 
   Future<List<Map<String, dynamic>>> cargarPosts({
@@ -19,7 +19,6 @@ class FeedController {
     List<String>? postIds,
     String? parentPostId,
     bool publicOnly = false,
-    bool rootPostsOnly = false,
   }) async {
     final filters = [
       usuario,
@@ -42,7 +41,6 @@ class FeedController {
       userIds: userIds,
       postIds: postIds,
       parentPostId: parentPostId,
-      rootPostsOnly: rootPostsOnly,
     );
     if (publicOnly && rows.isNotEmpty) {
       final privateUserIds = await _db.privateProfileUserIds(
@@ -55,17 +53,6 @@ class FeedController {
     final commentCounts = await _db.countComments(
       rows.map((row) => row['post_id'] as String).toList(),
     );
-    final parentIds = rows
-        .map((row) => row['asoc_post_id'] as String?)
-        .whereType<String>()
-        .toSet()
-        .toList();
-    final parentRows = parentIds.isEmpty
-        ? <Map<String, dynamic>>[]
-        : await _db.fetchPosts(postIds: parentIds);
-    final parentById = {
-      for (final parent in parentRows) parent['post_id'] as String: parent,
-    };
     final posts = <Map<String, dynamic>>[];
     for (final row in rows) {
       final author = row['users'] as Map<String, dynamic>? ?? {};
@@ -98,25 +85,6 @@ class FeedController {
           .map((like) => Map<String, dynamic>.from(like as Map))
           .toList();
       final postId = row['post_id'] as String;
-      final parentId = row['asoc_post_id'] as String?;
-      final parent = parentId == null ? null : parentById[parentId];
-      final parentAuthor = parent?['users'] as Map<String, dynamic>? ?? {};
-      final parentFiles =
-          (parent?['files'] as List<dynamic>? ?? [])
-              .map((file) => Map<String, dynamic>.from(file as Map))
-              .toList()
-            ..sort(
-              (a, b) => (a['position'] as int).compareTo(b['position'] as int),
-            );
-      String? parentImageUrl;
-      if (parentFiles.isNotEmpty) {
-        final media = parentFiles.first['media'] as Map<String, dynamic>?;
-        final path = media?['path'] as String?;
-        if (path != null) {
-          final bucket = media?['bucket'] as String? ?? 'media';
-          parentImageUrl = _db.supabase.storage.from(bucket).getPublicUrl(path);
-        }
-      }
       posts.add({
         'postId': postId,
         'userId': row['user_id'],
@@ -128,15 +96,7 @@ class FeedController {
         'texto': row['content'] ?? '',
         'imagen': medias.isEmpty ? null : medias.first['url'],
         'medias': medias,
-        'respuestaA': parentAuthor['username'],
-        'postOriginalRespuesta': parent == null
-            ? null
-            : {
-                'postId': parent['post_id'],
-                'usuario': parentAuthor['username'] ?? '',
-                'texto': parent['content'] ?? '',
-                'imagen': parentImageUrl,
-              },
+        'respuestaA': null,
         'comentarios': commentCounts[postId] ?? 0,
         'likes': postLikes.length,
         'like': postLikes.any((like) => like['user_id'] == _db.currentUserId),
@@ -196,9 +156,6 @@ class FeedController {
     final followingCount = await _db.countFollowing(id);
     final followerCount = await _db.countFollowers(id);
     final isFollowing = await _db.isFollowing(id);
-    final requested = propio || isFollowing
-        ? false
-        : await _db.hasPendingFollowRequest(id);
     final imageUrl = await _urlDe(profile?.profileImage);
     final bannerUrl = await _urlDe(profile?.profileBanner);
     return {
@@ -210,7 +167,6 @@ class FeedController {
       'siguiendo': followingCount,
       'seguidores': followerCount,
       'isFollowing': isFollowing,
-      'requested': requested,
       'private': profile?.isPrivate ?? false,
       'posts': postCount,
       'registro': propio

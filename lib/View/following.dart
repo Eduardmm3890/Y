@@ -11,26 +11,15 @@ class Following extends StatefulWidget {
   const Following({super.key});
 
   @override
-  State<Following> createState() => FollowingState();
+  State<Following> createState() => _Following();
 }
 
-/// Es pública (sin guion bajo) para que HomePage pueda pedirle
-/// que recargue cuando se toca la pestaña Siguiendo.
-class FollowingState extends State<Following> {
+class _Following extends State<Following> {
   final FeedController _controller = FeedController();
   late Future<List<Map<String, dynamic>>> _posts = _controller.postsSiguiendo();
 
-  /// Vuelve a pedir los posts a Supabase.
-  Future<void> recargar() async {
-    if (!mounted) return;
-    setState(() {
-      _posts = _controller.postsSiguiendo();
-    });
-    try {
-      await _posts;
-    } catch (_) {
-      // Si falla, el FutureBuilder ya muestra el error en pantalla.
-    }
+  Future<void> _recargar() async {
+    if (mounted) setState(() => _posts = _controller.postsSiguiendo());
   }
 
   @override
@@ -44,35 +33,25 @@ class FollowingState extends State<Following> {
           if (snapshot.hasError) {
             return Center(child: Text(l10n.errorDesconocido));
           }
-          if (!snapshot.hasData) {
+          if (!snapshot.hasData)
             return const Center(child: CircularProgressIndicator());
-          }
           final posts = snapshot.data!;
+          if (posts.isEmpty) {
+            return Center(child: Text(l10n.emptyFollowingFeed));
+          }
           return RefreshIndicator(
-            onRefresh: recargar,
-            child: posts.isEmpty
-                ? CustomScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: [
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(child: Text(l10n.emptyFollowingFeed)),
-                      ),
-                    ],
-                  )
-                : ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: posts.length,
-                    itemBuilder: (context, i) => PostCard.desdeMapa(
-                      posts[i],
-                      onAutorTap: () =>
-                          abrirPerfil(context, posts[i]['usuario']),
-                    ),
-                  ),
+            onRefresh: _recargar,
+            child: ListView.builder(
+              itemCount: posts.length,
+              itemBuilder: (context, i) => PostCard.desdeMapa(
+                posts[i],
+                onAutorTap: () => abrirPerfil(context, posts[i]['usuario']),
+              ),
+            ),
           );
         },
       ),
-      floatingActionButton: BotonCrearPost(onCreated: recargar),
+      floatingActionButton: BotonCrearPost(onCreated: _recargar),
     );
   }
 }
