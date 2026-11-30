@@ -16,6 +16,8 @@ class PostCard extends StatelessWidget {
   final String texto;
   final String? imagen;
   final String? respuestaA;
+  final Map<String, dynamic>? postOriginalRespuesta;
+  final bool showReplyContext;
   final int comentarios;
   final int likes;
   final bool like;
@@ -23,6 +25,8 @@ class PostCard extends StatelessWidget {
   final String? imagenUrlAutor;
   final List<Map<String, String>> medios;
   final String? postId;
+  final bool showReplies;
+  final bool openDetail;
 
   const PostCard({
     super.key,
@@ -33,6 +37,8 @@ class PostCard extends StatelessWidget {
     required this.texto,
     this.imagen,
     this.respuestaA,
+    this.postOriginalRespuesta,
+    this.showReplyContext = true,
     required this.comentarios,
     required this.likes,
     required this.like,
@@ -40,6 +46,8 @@ class PostCard extends StatelessWidget {
     this.imagenUrlAutor,
     this.medios = const [],
     this.postId,
+    this.showReplies = true,
+    this.openDetail = true,
   });
 
   /// Crea la tarjeta desde un post que ya trae los datos del autor
@@ -47,10 +55,16 @@ class PostCard extends StatelessWidget {
   factory PostCard.desdeMapa(
     Map<String, dynamic> p, {
     VoidCallback? onAutorTap,
+    bool showReplies = true,
+    bool showReplyContext = true,
+    bool openDetail = true,
   }) {
     return PostCard(
       key: ValueKey(p['postId']),
       postId: p['postId'] as String?,
+      showReplies: showReplies,
+      showReplyContext: showReplyContext,
+      openDetail: openDetail,
       nombre: p['nombre'],
       usuario: p['usuario'],
       colorAvatar: p['color'],
@@ -58,6 +72,8 @@ class PostCard extends StatelessWidget {
       texto: p['texto'],
       imagen: p['imagen'],
       respuestaA: p['respuestaA'],
+      postOriginalRespuesta:
+          p['postOriginalRespuesta'] as Map<String, dynamic>?,
       comentarios: p['comentarios'],
       likes: p['likes'],
       like: p['like'],
@@ -74,112 +90,189 @@ class PostCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final secundario = YColors.secundario(context);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: YColors.divisor(context))),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            onTap: onAutorTap,
-            child: Avatar(
-              nombre: nombre,
-              color: colorAvatar,
-              radio: 20,
-              imagenUrl: imagenUrlAutor,
+    return InkWell(
+      onTap: !openDetail || postId == null
+          ? null
+          : () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => CommentsPage(postId: postId!)),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Cabecera: nombre, @usuario, tiempo y menú
-                Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: onAutorTap,
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: nombre,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: YColors.texto(context),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: YColors.divisor(context))),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              onTap: onAutorTap,
+              child: Avatar(
+                nombre: nombre,
+                color: colorAvatar,
+                radio: 20,
+                imagenUrl: imagenUrlAutor,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Cabecera: nombre, @usuario, tiempo y menú
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: onAutorTap,
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: nombre,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: YColors.texto(context),
+                                  ),
                                 ),
-                              ),
-                              TextSpan(
-                                text: ' @$usuario · $tiempo',
-                                style: TextStyle(color: secundario),
-                              ),
-                            ],
+                                TextSpan(
+                                  text: ' @$usuario · $tiempo',
+                                  style: TextStyle(color: secundario),
+                                ),
+                              ],
+                            ),
+                            style: const TextStyle(fontSize: 15),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          style: const TextStyle(fontSize: 15),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                      Icon(Icons.more_vert, size: 18, color: secundario),
+                    ],
+                  ),
+                  if (showReplyContext && postOriginalRespuesta != null)
+                    _ReplyContext(post: postOriginalRespuesta!)
+                  else if (showReplyContext && respuestaA != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: '${l10n.enRespuestaA} '),
+                            TextSpan(
+                              text: '@$respuestaA',
+                              style: const TextStyle(color: YColors.azul),
+                            ),
+                          ],
+                        ),
+                        style: TextStyle(fontSize: 14, color: secundario),
+                      ),
                     ),
-                    Icon(Icons.more_vert, size: 18, color: secundario),
-                  ],
-                ),
-                if (respuestaA != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: '${l10n.enRespuestaA} '),
-                          TextSpan(
-                            text: '@$respuestaA',
-                            style: const TextStyle(color: YColors.azul),
-                          ),
-                        ],
+                    child: Text(
+                      texto,
+                      style: TextStyle(
+                        fontSize: 15,
+                        height: 1.33,
+                        color: YColors.texto(context),
                       ),
-                      style: TextStyle(fontSize: 14, color: secundario),
                     ),
                   ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    texto,
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 1.33,
-                      color: YColors.texto(context),
+                  if (medios.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: _PostMediaCarousel(medios: medios),
+                    )
+                  else if (imagen != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 320,
+                        child: Image.network(imagen!, fit: BoxFit.contain),
+                      ),
                     ),
+                  const SizedBox(height: 12),
+                  // Acciones: comentarios y likes
+                  _PostActions(
+                    postId: postId,
+                    comments: comentarios,
+                    likes: likes,
+                    liked: like,
+                    showReplies: showReplies,
                   ),
-                ),
-                if (medios.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: _PostMediaCarousel(medios: medios),
-                  )
-                else if (imagen != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 320,
-                      child: Image.network(imagen!, fit: BoxFit.contain),
-                    ),
-                  ),
-                const SizedBox(height: 12),
-                // Acciones: comentarios y likes
-                _PostActions(
-                  postId: postId,
-                  comments: comentarios,
-                  likes: likes,
-                  liked: like,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReplyContext extends StatelessWidget {
+  final Map<String, dynamic> post;
+
+  const _ReplyContext({required this.post});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final postId = post['postId'] as String?;
+    final username = post['usuario'] as String? ?? '';
+    final text = post['texto'] as String? ?? '';
+    final imageUrl = post['imagen'] as String?;
+    return InkWell(
+      onTap: postId == null
+          ? null
+          : () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => CommentsPage(postId: postId)),
+            ),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          border: Border.all(color: YColors.divisor(context)),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${l10n.enRespuestaA} @$username',
+              style: const TextStyle(
+                color: YColors.azul,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (text.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                text,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: YColors.texto(context)),
+              ),
+            ],
+            if (imageUrl != null) ...[
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.network(
+                  imageUrl,
+                  height: 120,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -190,12 +283,14 @@ class _PostActions extends StatefulWidget {
   final int comments;
   final int likes;
   final bool liked;
+  final bool showReplies;
 
   const _PostActions({
     required this.postId,
     required this.comments,
     required this.likes,
     required this.liked,
+    required this.showReplies,
   });
 
   @override
@@ -259,14 +354,16 @@ class _PostActionsState extends State<_PostActions> {
     final secondary = YColors.secundario(context);
     return Row(
       children: [
-        IconButton(
-          onPressed: widget.postId == null ? null : _openComments,
-          tooltip: l10n.viewReplies,
-          visualDensity: VisualDensity.compact,
-          icon: Icon(Icons.chat_bubble_outline, size: 18, color: secondary),
-        ),
-        Text('$_comments', style: TextStyle(fontSize: 13, color: secondary)),
-        const SizedBox(width: 32),
+        if (widget.showReplies) ...[
+          IconButton(
+            onPressed: widget.postId == null ? null : _openComments,
+            tooltip: l10n.viewReplies,
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.chat_bubble_outline, size: 18, color: secondary),
+          ),
+          Text('$_comments', style: TextStyle(fontSize: 13, color: secondary)),
+          const SizedBox(width: 32),
+        ],
         IconButton(
           onPressed: _busy || widget.postId == null ? null : _toggleLike,
           tooltip: _liked ? l10n.unlike : l10n.like,

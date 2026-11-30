@@ -350,6 +350,12 @@ abstract class AppLocalizations {
   /// **'Replies'**
   String get repliesTitle;
 
+  /// No description provided for @postDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postDetailTitle;
+
   /// No description provided for @repliesLoadError.
   ///
   /// In en, this message translates to:
@@ -553,6 +559,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Same as system'**
   String get idiomaSistema;
+
+  /// No description provided for @buscarUsuarios.
+  ///
+  /// In en, this message translates to:
+  /// **'Search users'**
+  String get buscarUsuarios;
+
+  /// No description provided for @buscarUsuariosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by username'**
+  String get buscarUsuariosHint;
+
+  /// No description provided for @sinResultados.
+  ///
+  /// In en, this message translates to:
+  /// **'No users found.'**
+  String get sinResultados;
+
+  /// No description provided for @solicitudesSeguimiento.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow requests'**
+  String get solicitudesSeguimiento;
+
+  /// No description provided for @sinSolicitudes.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no pending follow requests.'**
+  String get sinSolicitudes;
+
+  /// No description provided for @aceptar.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get aceptar;
+
+  /// No description provided for @rechazar.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get rechazar;
+
+  /// No description provided for @solicitar.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get solicitar;
+
+  /// No description provided for @solicitado.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get solicitado;
+
+  /// No description provided for @cuentaPrivada.
+  ///
+  /// In en, this message translates to:
+  /// **'Private account'**
+  String get cuentaPrivada;
+
+  /// No description provided for @cuentaPrivadaDescripcion.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people you approve can see your posts, likes and lists.'**
+  String get cuentaPrivadaDescripcion;
 }
 
 class _AppLocalizationsDelegate

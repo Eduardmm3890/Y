@@ -3,6 +3,7 @@ import 'package:y/Model/user.dart';
 import 'package:y/Model/profile.dart';
 import 'package:y/Model/media.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'dart:math';
 
@@ -135,14 +136,11 @@ class DB {
     if (userId == null) throw StateError('No hay sesión iniciada');
 
     final postId = _newId();
-    await supabase.from('posts').insert({
-      'post_id': postId,
-      'user_id': userId,
-      'content': content.trim(),
-      'date_publication': DateTime.now().toUtc().toIso8601String(),
-      'asoc_post_id': null,
-    });
+    await _insertPost(postId, userId, content, parentPostId: null);
+    await _uploadPostFiles(postId, files);
+  }
 
+  Future<void> _uploadPostFiles(String postId, List<XFile> files) async {
     for (var i = 0; i < files.length; i++) {
       final file = files[i];
       final extension = file.name.contains('.')
@@ -194,6 +192,7 @@ class DB {
     List<String>? userIds,
     List<String>? postIds,
     String? parentPostId,
+    bool rootPostsOnly = false,
   }) async {
     final filters = [
       userId,
@@ -221,6 +220,7 @@ class DB {
     if (userIds != null) query = query.inFilter('user_id', userIds);
     if (postIds != null) query = query.inFilter('post_id', postIds);
     if (parentPostId != null) query = query.eq('asoc_post_id', parentPostId);
+    if (rootPostsOnly) query = query.isFilter('asoc_post_id', null);
     final rows = await query.order('date_publication', ascending: false);
     return rows
         .map<Map<String, dynamic>>((row) => Map<String, dynamic>.from(row))
@@ -401,14 +401,34 @@ class DB {
       fetchPosts(parentPostId: postId);
 
   Future<void> createComment(String postId, String content) async {
+    await createCommentWithFiles(postId, content, const []);
+  }
+
+  Future<void> createCommentWithFiles(
+    String parentPostId,
+    String content,
+    List<XFile> files,
+  ) async {
     final userId = currentUserId;
     if (userId == null) throw StateError('No hay sesión iniciada');
+    if (content.trim().isEmpty && files.isEmpty) return;
+    final commentId = _newId();
+    await _insertPost(commentId, userId, content, parentPostId: parentPostId);
+    await _uploadPostFiles(commentId, files);
+  }
+
+  Future<void> _insertPost(
+    String postId,
+    String userId,
+    String content, {
+    required String? parentPostId,
+  }) async {
     await supabase.from('posts').insert({
-      'post_id': _newId(),
+      'post_id': postId,
       'user_id': userId,
       'content': content.trim(),
       'date_publication': DateTime.now().toUtc().toIso8601String(),
-      'asoc_post_id': postId,
+      'asoc_post_id': parentPostId,
     });
   }
 
@@ -428,6 +448,112 @@ class DB {
         .eq('username', username)
         .maybeSingle();
     return row?['user_id'] as String?;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Búsqueda de usuarios (#51)
+  // ---------------------------------------------------------------------------
+
+  /// Usuarios cuyo nombre contiene [texto], sin distinguir mayúsculas.
+  Future<List<Map<String, dynamic>>> searchUsers(String texto) async {
+    // Se quitan los comodines de SQL para que se busque el texto tal cual.
+    final limpio = texto.trim().replaceAll(RegExp(r'[%_,()]'), '');
+    if (limpio.isEmpty) return [];
+    final rows = await supabase
+        .from('users')
+        .select('user_id,username')
+        .ilike('username', '%$limpio%')
+        .order('username')
+        .limit(30);
+    return rows.map((row) => Map<String, dynamic>.from(row)).toList();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Perfil privado y solicitudes de seguimiento (#52)
+  // ---------------------------------------------------------------------------
+
+  /// Pone el perfil del usuario con sesión como privado o público.
+  Future<void> setPrivateProfile(bool private) async {
+    final userId = currentUserId;
+    if (userId == null) throw StateError('No hay sesión iniciada');
+    await supabase
+        .from('profiles')
+        .update({'private': private})
+        .eq('user_id', userId);
+  }
+
+  /// Si el usuario con sesión ya pidió seguir a [targetId].
+  Future<bool> hasPendingFollowRequest(String targetId) async {
+    final userId = currentUserId;
+    if (userId == null || userId == targetId) return false;
+    try {
+      final row = await supabase
+          .from('follow_requests')
+          .select('target_id')
+          .eq('requester_id', userId)
+          .eq('target_id', targetId)
+          .maybeSingle();
+      return row != null;
+    } catch (error) {
+      debugPrint('No se pudo consultar la solicitud: $error');
+      return false;
+    }
+  }
+
+  Future<void> sendFollowRequest(String targetId) async {
+    final userId = currentUserId;
+    if (userId == null) throw StateError('No hay sesión iniciada');
+    await supabase.from('follow_requests').insert({
+      'requester_id': userId,
+      'target_id': targetId,
+    });
+  }
+
+  Future<void> cancelFollowRequest(String targetId) async {
+    final userId = currentUserId;
+    if (userId == null) return;
+    await supabase
+        .from('follow_requests')
+        .delete()
+        .eq('requester_id', userId)
+        .eq('target_id', targetId);
+  }
+
+  /// Usuarios que pidieron seguir al usuario con sesión, del más reciente
+  /// al más antiguo.
+  Future<List<Map<String, dynamic>>> incomingFollowRequests() async {
+    final userId = currentUserId;
+    if (userId == null) return [];
+    final rows = await supabase
+        .from('follow_requests')
+        .select('requester_id')
+        .eq('target_id', userId)
+        .order('created_at', ascending: false);
+    return _usersForIds(
+      rows.map((row) => row['requester_id'] as String).toList(),
+    );
+  }
+
+  /// Acepta la solicitud: [requesterId] pasa a seguir al usuario con sesión.
+  Future<void> acceptFollowRequest(String requesterId) async {
+    final userId = currentUserId;
+    if (userId == null) throw StateError('No hay sesión iniciada');
+    await supabase.from('follows').insert({
+      'follower_id': requesterId,
+      'follow_id': userId,
+    });
+    await rejectFollowRequest(requesterId);
+  }
+
+  /// Rechaza (borra) la solicitud de [requesterId].
+  Future<void> rejectFollowRequest(String requesterId) async {
+    final userId = currentUserId;
+    if (userId == null) return;
+    await supabase
+        .from('follow_requests')
+        .delete()
+        .eq('requester_id', requesterId)
+        .eq('target_id', userId);
   }
 
   String _newId() {
