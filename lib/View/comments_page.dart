@@ -1,6 +1,9 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:y/Controller/feed_controller.dart';
 import 'package:y/Model/db.dart';
+import 'package:y/View/post_card.dart';
+import 'package:y/View/profile.dart';
 import 'package:y/View/y_colors.dart';
 import 'package:y/l10n/app_localizations.dart';
 
@@ -16,24 +19,57 @@ class CommentsPage extends StatefulWidget {
 class _CommentsPageState extends State<CommentsPage> {
   final _controller = FeedController();
   final _text = TextEditingController();
-  late Future<List<Map<String, dynamic>>> _comments;
+  final _picker = ImagePicker();
+  final _files = <XFile>[];
+  late Future<_PostThread> _thread;
   bool _sending = false;
 
   @override
   void initState() {
     super.initState();
-    _comments = _controller.comentariosDe(widget.postId);
+    _thread = _loadThread();
+  }
+
+  Future<_PostThread> _loadThread() async {
+    final parent = await _controller.cargarPosts(postIds: [widget.postId]);
+    final replies = await _controller.comentariosDe(widget.postId);
+    return _PostThread(parent: parent, replies: replies);
+  }
+
+  Future<void> _pickFiles() async {
+    try {
+      final picked = await _picker.pickMultipleMedia();
+      if (picked.isNotEmpty && mounted) {
+        setState(() => _files.addAll(picked));
+      }
+    } catch (error) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.pickFilesError(error.toString()))),
+      );
+    }
+  }
+
+  void _reorderFiles(int oldIndex, int newIndex) {
+    setState(() {
+      final file = _files.removeAt(oldIndex);
+      _files.insert(newIndex, file);
+    });
   }
 
   Future<void> _send() async {
     final content = _text.text.trim();
-    if (content.isEmpty || _sending) return;
+    if ((content.isEmpty && _files.isEmpty) || _sending) return;
     setState(() => _sending = true);
     try {
-      await DB().createComment(widget.postId, content);
+      await DB().createCommentWithFiles(widget.postId, content, _files);
       _text.clear();
       if (mounted) {
-        setState(() => _comments = _controller.comentariosDe(widget.postId));
+        setState(() {
+          _files.clear();
+          _thread = _loadThread();
+        });
       }
     } catch (error) {
       if (mounted) {
@@ -59,15 +95,15 @@ class _CommentsPageState extends State<CommentsPage> {
     return Scaffold(
       backgroundColor: YColors.fondo(context),
       appBar: AppBar(
-        title: Text(l10n.repliesTitle),
+        title: Text(l10n.postDetailTitle),
         backgroundColor: YColors.fondo(context),
         foregroundColor: YColors.texto(context),
       ),
       body: Column(
         children: [
           Expanded(
-            child: FutureBuilder<List<Map<String, dynamic>>>(
-              future: _comments,
+            child: FutureBuilder<_PostThread>(
+              future: _thread,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return Center(child: Text(l10n.repliesLoadError));
@@ -75,14 +111,29 @@ class _CommentsPageState extends State<CommentsPage> {
                 if (!snapshot.hasData) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                final comments = snapshot.data!;
-                if (comments.isEmpty) {
-                  return Center(child: Text(l10n.emptyReplies));
+                final thread = snapshot.data!;
+                if (thread.parent.isEmpty) {
+                  return Center(child: Text(l10n.errorDesconocido));
                 }
-                return ListView.builder(
-                  itemCount: comments.length,
-                  itemBuilder: (context, index) =>
-                      _CommentTile(comment: comments[index]),
+                return ListView(
+                  children: [
+                    _postCard(
+                      context,
+                      thread.parent.first,
+                      showReplies: false,
+                      openDetail: false,
+                    ),
+                    if (thread.replies.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Center(child: Text(l10n.emptyReplies)),
+                      )
+                    else
+                      ...thread.replies.map(
+                        (reply) =>
+                            _postCard(context, reply, showReplyContext: false),
+                      ),
+                  ],
                 );
               },
             ),
@@ -90,28 +141,62 @@ class _CommentsPageState extends State<CommentsPage> {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _text,
-                      maxLength: 500,
-                      decoration: InputDecoration(
-                        hintText: l10n.replyHint,
-                        counterText: '',
-                        border: OutlineInputBorder(),
+                  if (_files.isNotEmpty)
+                    SizedBox(
+                      height: 48,
+                      child: ReorderableListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _files.length,
+                        onReorderItem: _reorderFiles,
+                        itemBuilder: (context, index) => Padding(
+                          key: ValueKey(_files[index].path),
+                          padding: const EdgeInsets.only(right: 6),
+                          child: Chip(
+                            label: Text('${index + 1}. ${_files[index].name}'),
+                            onDeleted: _sending
+                                ? null
+                                : () => setState(() => _files.removeAt(index)),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: _sending ? null : _send,
-                    icon: _sending
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.send, color: YColors.azul),
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: _sending ? null : _pickFiles,
+                        tooltip: l10n.addMedia,
+                        icon: const Icon(
+                          Icons.attach_file,
+                          color: YColors.azul,
+                        ),
+                      ),
+                      Expanded(
+                        child: TextField(
+                          controller: _text,
+                          maxLength: 500,
+                          decoration: InputDecoration(
+                            hintText: l10n.replyHint,
+                            counterText: '',
+                            border: const OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: _sending ? null : _send,
+                        icon: _sending
+                            ? const SizedBox.square(
+                                dimension: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.send, color: YColors.azul),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -121,91 +206,30 @@ class _CommentsPageState extends State<CommentsPage> {
       ),
     );
   }
-}
 
-class _CommentTile extends StatelessWidget {
-  final Map<String, dynamic> comment;
-
-  const _CommentTile({required this.comment});
-
-  @override
-  Widget build(BuildContext context) {
-    final username =
-        comment['usuario'] as String? ??
-        AppLocalizations.of(context)!.userFallback;
-    return ListTile(
-      leading: CircleAvatar(
-        child: Text(username.isEmpty ? '?' : username[0].toUpperCase()),
+  Widget _postCard(
+    BuildContext context,
+    Map<String, dynamic> post, {
+    bool showReplies = true,
+    bool showReplyContext = true,
+    bool openDetail = true,
+  }) => PostCard.desdeMapa(
+    post,
+    showReplies: showReplies,
+    showReplyContext: showReplyContext,
+    openDetail: openDetail,
+    onAutorTap: () => Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Profile(usuario: post['usuario'] as String),
       ),
-      title: Text('@$username'),
-      subtitle: Text(comment['texto'] as String? ?? ''),
-      trailing: _CommentLike(
-        postId: comment['postId'] as String,
-        liked: comment['like'] as bool? ?? false,
-        count: comment['likes'] as int? ?? 0,
-      ),
-    );
-  }
-}
-
-class _CommentLike extends StatefulWidget {
-  final String postId;
-  final bool liked;
-  final int count;
-
-  const _CommentLike({
-    required this.postId,
-    required this.liked,
-    required this.count,
-  });
-
-  @override
-  State<_CommentLike> createState() => _CommentLikeState();
-}
-
-class _CommentLikeState extends State<_CommentLike> {
-  late bool _liked = widget.liked;
-  late int _count = widget.count;
-  bool _busy = false;
-
-  Future<void> _toggle() async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      final liked = await DB().toggleLike(widget.postId);
-      final count = await DB().countLikes(widget.postId);
-      if (mounted) {
-        setState(() {
-          _liked = liked;
-          _count = count;
-        });
-      }
-    } catch (error) {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.updateLikeError(error.toString()))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      IconButton(
-        onPressed: _busy ? null : _toggle,
-        visualDensity: VisualDensity.compact,
-        icon: Icon(
-          _liked ? Icons.favorite : Icons.favorite_border,
-          color: _liked ? Colors.pink : YColors.secundario(context),
-          size: 19,
-        ),
-      ),
-      Text('$_count'),
-    ],
+    ),
   );
+}
+
+class _PostThread {
+  final List<Map<String, dynamic>> parent;
+  final List<Map<String, dynamic>> replies;
+
+  const _PostThread({required this.parent, required this.replies});
 }
