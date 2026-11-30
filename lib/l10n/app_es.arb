@@ -58,7 +58,6 @@
     "pickFilesError": "No se pudieron seleccionar los archivos. {error}",
     "publishError": "No se pudo publicar. {error}",
     "repliesTitle": "Respuestas",
-    "postDetailTitle": "Publicación",
     "repliesLoadError": "No se pudieron cargar las respuestas.",
     "emptyReplies": "Aún no hay respuestas.",
     "replyHint": "Escribe una respuesta",
@@ -102,17 +101,5 @@
 
     "idiomaEspanol": "Español",
     "idiomaIngles": "Inglés",
-    "idiomaSistema": "Igual que el sistema",
-
-    "buscarUsuarios": "Buscar usuarios",
-    "buscarUsuariosHint": "Busca por nombre de usuario",
-    "sinResultados": "No se encontraron usuarios.",
-    "solicitudesSeguimiento": "Solicitudes de seguimiento",
-    "sinSolicitudes": "No tienes solicitudes pendientes.",
-    "aceptar": "Aceptar",
-    "rechazar": "Rechazar",
-    "solicitar": "Solicitar",
-    "solicitado": "Solicitado",
-    "cuentaPrivada": "Cuenta privada",
-    "cuentaPrivadaDescripcion": "Solo las personas que apruebes pueden ver tus posts, likes y listas."
+    "idiomaSistema": "Igual que el sistema"
 }

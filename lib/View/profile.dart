@@ -207,18 +207,13 @@ class _Cabecera extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: perfil['propio'] == true
-                        ? Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: _PrivateSwitch(perfil: perfil),
-                          )
+                        ? null
                         : Padding(
                             padding: const EdgeInsets.only(right: 16),
                             child: _FollowButton(
                               userId: perfil['userId'] as String,
                               following:
                                   perfil['isFollowing'] as bool? ?? false,
-                              private: perfil['private'] as bool? ?? false,
-                              requested: perfil['requested'] as bool? ?? false,
                               onChanged: onFollowChanged,
                             ),
                           ),
@@ -357,85 +352,14 @@ class _Contador extends StatelessWidget {
   }
 }
 
-/// Interruptor "Cuenta privada" del perfil propio (#52).
-class _PrivateSwitch extends StatefulWidget {
-  final Map<String, dynamic> perfil;
-
-  const _PrivateSwitch({required this.perfil});
-
-  @override
-  State<_PrivateSwitch> createState() => _PrivateSwitchState();
-}
-
-class _PrivateSwitchState extends State<_PrivateSwitch> {
-  late bool _private = widget.perfil['private'] as bool? ?? false;
-  bool _busy = false;
-
-  Future<void> _cambiar(bool valor) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _private = valor;
-    });
-    try {
-      await DB().setPrivateProfile(valor);
-      widget.perfil['private'] = valor;
-    } catch (error) {
-      if (mounted) {
-        setState(() => _private = !valor);
-        final l10n = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.followUpdateError(error.toString()))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Tooltip(
-      message: l10n.cuentaPrivadaDescripcion,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            _private ? Icons.lock : Icons.lock_open,
-            size: 18,
-            color: YColors.secundario(context),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            l10n.cuentaPrivada,
-            style: TextStyle(fontSize: 15, color: YColors.texto(context)),
-          ),
-          Switch(
-            value: _private,
-            activeThumbColor: YColors.azul,
-            onChanged: _busy ? null : _cambiar,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Botón Seguir / Siguiendo. Si el perfil es privado, en vez de seguir
-/// envía una solicitud (Solicitar / Solicitado) (#52).
 class _FollowButton extends StatefulWidget {
   final String userId;
   final bool following;
-  final bool private;
-  final bool requested;
   final Future<void> Function()? onChanged;
 
   const _FollowButton({
     required this.userId,
     required this.following,
-    this.private = false,
-    this.requested = false,
     this.onChanged,
   });
 
@@ -445,25 +369,13 @@ class _FollowButton extends StatefulWidget {
 
 class _FollowButtonState extends State<_FollowButton> {
   late bool _following = widget.following;
-  late bool _requested = widget.requested;
   bool _busy = false;
 
   Future<void> _toggle() async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final db = DB();
-      if (_following) {
-        _following = await db.toggleFollow(widget.userId);
-      } else if (_requested) {
-        await db.cancelFollowRequest(widget.userId);
-        _requested = false;
-      } else if (widget.private) {
-        await db.sendFollowRequest(widget.userId);
-        _requested = true;
-      } else {
-        _following = await db.toggleFollow(widget.userId);
-      }
+      _following = await DB().toggleFollow(widget.userId);
       if (mounted) setState(() {});
       await widget.onChanged?.call();
     } catch (error) {
@@ -481,28 +393,16 @@ class _FollowButtonState extends State<_FollowButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final activo = _following || _requested;
-    final String texto;
-    if (_following) {
-      texto = l10n.siguiendo;
-    } else if (_requested) {
-      texto = l10n.solicitado;
-    } else if (widget.private) {
-      texto = l10n.solicitar;
-    } else {
-      texto = l10n.seguir;
-    }
     return ElevatedButton(
       onPressed: _busy ? null : _toggle,
       style: ElevatedButton.styleFrom(
-        backgroundColor: activo ? YColors.fondo(context) : YColors.azul,
-        foregroundColor: activo ? YColors.texto(context) : Colors.white,
+        backgroundColor: _following ? YColors.fondo(context) : YColors.azul,
+        foregroundColor: _following ? YColors.texto(context) : Colors.white,
         elevation: 0,
-        side: activo ? BorderSide(color: YColors.divisor(context)) : null,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
       ),
-      child: Text(texto),
+      child: Text(_following ? l10n.siguiendo : l10n.seguir),
     );
   }
 }
