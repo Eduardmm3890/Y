@@ -45,6 +45,7 @@
     "pickFilesError": "Could not select files. {error}",
     "publishError": "Could not publish. {error}",
     "repliesTitle": "Replies",
+    "postDetailTitle": "Post",
     "repliesLoadError": "Could not load replies.",
     "emptyReplies": "There are no replies yet.",
     "replyHint": "Write a reply",
@@ -88,5 +89,17 @@
 
     "idiomaEspanol": "Spanish",
     "idiomaIngles": "English",
-    "idiomaSistema": "Same as system"
+    "idiomaSistema": "Same as system",
+
+    "buscarUsuarios": "Search users",
+    "buscarUsuariosHint": "Search by username",
+    "sinResultados": "No users found.",
+    "solicitudesSeguimiento": "Follow requests",
+    "sinSolicitudes": "You have no pending follow requests.",
+    "aceptar": "Accept",
+    "rechazar": "Decline",
+    "solicitar": "Request",
+    "solicitado": "Requested",
+    "cuentaPrivada": "Private account",
+    "cuentaPrivadaDescripcion": "Only people you approve can see your posts, likes and lists."
 }
